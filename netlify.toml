@@ -1,0 +1,18 @@
+# netlify.toml - VERSÃO CORRIGIDA E COMPLETA
+
+[build]
+  # Esta linha pode ser removida se você não tiver um comando de build.
+  # A configuração de functions foi movida para o lugar certo.
+  publish = "."
+
+# Bloco principal para configurações que afetam TODAS as funções
+[functions]
+  # Informa à Netlify onde estão os arquivos das funções
+  directory = "netlify/functions"
+  # ESSA LINHA É CRUCIAL: Garante que os arquivos do Chrome sejam incluídos no deploy da função de PDF
+  included_files = ["node_modules/chrome-aws-lambda/**"]
+
+# Bloco de configuração ESPECÍFICO para a sua função agendada
+[functions."check-expirations"]
+  # "cron job" que executa a função todo dia às 3:00 UTC
+  schedule = "0 3 * * *"

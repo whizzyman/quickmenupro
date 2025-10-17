@@ -1,0 +1,46 @@
+<svg width="650" height="130" viewBox="0 0 650 130" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <style>
+      .quickmenu-logotype {
+        font-family: 'Oswald', 'Arial Narrow', sans-serif;
+        font-size: 80px;
+        font-weight: 600;
+        fill: #2c3e50;
+        letter-spacing: -2px;
+      }
+      .pro-superscript {
+        font-family: 'Oswald', 'Arial Narrow', sans-serif;
+        font-size: 32px;
+        font-weight: 600;
+        fill: #2c3e50;
+      }
+    </style>
+  </defs>
+
+  <g transform="translate(0, 0)"> 
+    <g transform="skewX(-15) translate(5,0)">
+      <rect fill="#1e2a36" x="72" y="97" width="45" height="10" rx="3" ry="3"/>
+      <rect fill="#34495e" x="70" y="95" width="45" height="10" rx="3" ry="3"/>
+      <rect fill="#2c3e50" x="68" y="93" width="45" height="10" rx="3" ry="3"/>
+    </g>
+
+    <g transform="skewX(-15) translate(12, 0)">
+      <rect fill="#1e2a36" x="20" y="15" width="68" height="92" rx="10" ry="10"/>
+      <rect fill="#34495e" x="17" y="12" width="68" height="92" rx="10" ry="10"/>
+      <rect fill="#2c3e50" x="15" y="10" width="68" height="92" rx="10" ry="10"/>
+      
+      <g fill="rgba(255, 255, 255, 0.6)">
+          <circle cx="49" cy="38" r="5"/>
+          <rect x="35" y="53" width="28" height="3" rx="1" ry="1"/>
+          <rect x="38" y="60" width="22" height="3" rx="1" ry="1"/>
+      </g>
+    </g>
+  </g>
+
+  <g transform="translate(85, 15)"> 
+    <g transform="skewX(-10)">
+      <text x="10" y="80" class="quickmenu-logotype">QuickMenu</text>
+      <text x="345" y="40" class="pro-superscript">PRO</text>
+    </g>
+  </g>
+</svg>

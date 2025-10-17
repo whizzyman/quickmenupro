@@ -1,0 +1,11 @@
+{
+  "name": "quickmenu-pro-backend",
+  "version": "1.0.0",
+  "description": "Netlify Functions for QuickMenu Pro",
+  "dependencies": {
+    "chrome-aws-lambda": "^1.20.1",
+    "faunadb": "^4.7.1",
+    "puppeteer-core": "^24.24.1",
+    "stripe": "^11.5.0"
+  }
+}

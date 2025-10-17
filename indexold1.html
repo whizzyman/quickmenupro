@@ -1,0 +1,2354 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuickMenu Pro - Crie Cardápios Profissionais Rapidamente</title>
+
+    <meta name="description" content="QuickMenu Pro é a ferramenta online para criar, editar e personalizar cardápios profissionais. Comece a criar o seu gratuitamente e exporte em PDF com facilidade.">
+    <meta name="keywords" content="criador de cardápio, menu, cardápio online, gerador de cardápio, cardápio para restaurante, cardápio PDF, design de menu, WhizzyTools">
+    <meta name="author" content="WhizzyTools">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://whizzytools.github.io/quickmenu-pro/">
+
+    <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16x16.png">
+    <link rel="manifest" href="assets/site.webmanifest">
+    <link rel="icon" href="assets/favicon.ico">
+
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://whizzytools.github.io/quickmenu-pro/">
+    <meta property="og:title" content="QuickMenu Pro - Crie Cardápios Profissionais Rapidamente">
+    <meta property="og:description" content="Ferramenta online para criar, editar e personalizar cardápios profissionais. Exporte seu design em PDF com facilidade.">
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:url" content="https://whizzytools.github.io/quickmenu-pro/">
+    <meta property="twitter:title" content="QuickMenu Pro - Crie Cardápios Profissionais Rapidamente">
+    <meta property="twitter:description" content="Ferramenta online para criar, editar e personalizar cardápios profissionais. Exporte seu design em PDF com facilidade.">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" integrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" integrity="sha512-XMVd28F1oH/O71fzwBnV7HucLxVwtxf26XV8P4wPk26EDxuGZ91N8bsOttmnomcCD3CS5ZMRL50H0GgOHvegtg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.0/FileSaver.min.js" integrity="sha512-csNcFYJniKjJxRWRV1R7fvnXrycHP6qDR21mgz1ZP55xY5d+aHLfo9/FcGDQLfn2IfngbAHd8LdfsagcCqgTcQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+	
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Lato:wght@400;700&family=Montserrat:wght@400;700&family=Roboto:wght@400;700&family=Open+Sans:wght@400;700&family=Poppins:wght@400;700&family=Merriweather:wght@400;700&family=Source+Sans+Pro:wght@400;700&family=Lobster&family=Dancing+Script:wght@700&family=Satisfy&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --font-title: 'Playfair Display', serif;
+            --font-body: 'Lato', sans-serif;
+            --color-primary: '#2c3e50';
+            --color-secondary: '#7f8c8d';
+            --color-text: '#34495e';
+            --color-highlight: '#c0392b';
+            --color-background: '#ffffff';
+            --border-style: solid;
+        }
+        body { font-family: var(--font-body); }
+        .menu-preview {
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            font-family: var(--font-body);
+            display: flex; flex-direction: column;
+            background-color: var(--color-background);
+            transform-origin: top center;
+        }
+        .menu-header-title { font-family: var(--font-title); color: var(--color-primary); }
+        .menu-header-info { color: var(--color-secondary); }
+        .menu-category-title { 
+            font-family: var(--font-title); 
+            color: var(--color-primary); 
+            border-bottom-style: var(--border-style); 
+            border-bottom-width: 2px; 
+            border-color: var(--color-primary); 
+        }
+        .menu-item {
+            margin-bottom: 1.5rem; /* Espaçamento explícito entre itens */
+        }
+        .menu-item .name { font-weight: 700; color: var(--color-primary); }
+        .menu-item .description { color: var(--color-text); font-size: 0.9em; }
+        .menu-item .price { color: var(--color-highlight); font-weight: 400; }
+        .loader { border: 4px solid #f3f3f3; border-top: 4px solid #3498db; border-radius: 50%; width: 24px; height: 24px; animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .draggable { cursor: grab; }
+        .dragging { opacity: 0.5; background: #cde7ff; }
+        
+        .input-field {
+            border: 1px solid #94a3b8;
+            background-color: #f8fafc;
+            transition: all 0.2s ease-in-out;
+        }
+        .input-field:focus {
+            background-color: #ffffff; 
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.4);
+        }
+        .input-field:disabled { background-color: #e2e8f0; cursor: not-allowed; }
+
+        html, body { 
+            height: 100%; 
+            overflow-x: hidden;
+        }
+        @media (max-width: 1023px) {
+            html, body {
+                height: auto;
+                overflow: auto;
+            }
+        }
+
+        .main-container { display: flex; flex-direction: column; height: 100%; }
+        .content-wrapper { flex-grow: 1; overflow: hidden; }
+        .panel { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+        .panel-header { flex-shrink: 0; }
+        .scrollable-content { overflow-y: auto; flex-grow: 1; }
+        
+        details > summary { list-style: none; }
+        details > summary::-webkit-details-marker { display: none; }
+        .collapse-icon {
+            transition: transform 0.2s ease-in-out;
+            transform: rotate(0deg);
+        }
+        details[open] > summary .collapse-icon {
+            transform: rotate(180deg);
+        }
+        
+        /* Dark Mode Styles */
+        html.dark { color-scheme: dark; }
+        .dark body { background-color: #1a202c; color: #e2e8f0; }
+        .dark .bg-white { background-color: #000000; }
+        .dark .border-slate-300, .dark .border-slate-400, .dark .border-slate-500 { border-color: #4a5568; }
+        .dark .bg-slate-200 { background-color: #1a202c; }
+        .dark .text-slate-800, .dark .text-slate-700 { color: #e2e8f0; }
+        .dark .text-slate-600 { color: #a0aec0; }
+        .dark .border-slate-200 { border-color: #4a5568; }
+        .dark .menu-preview { box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
+        .dark .input-field { background-color: #4a5568; color: #e2e8f0; border-color: #718096; }
+        .dark .input-field:focus { background-color: #2d3748; border-color: #63b3ed; box-shadow: 0 0 0 2px rgba(99, 179, 237, 0.4); }
+        .dark .bg-slate-50 { background-color: #2d3748; }
+        .dark .bg-slate-200 { background-color: #4a5568; }
+        .dark .bg-slate-300 { background-color: #2d3748; }
+        .dark .bg-slate-600 { background-color: #4a5568; }
+        .dark .bg-slate-700 { background-color: #2d3748; }
+        .dark .border-slate-500, .dark .border-slate-600 { border-color: #718096; }
+        .dark .text-slate-100, .dark .text-slate-300 { color: #e2e8f0; }
+        .dark .text-slate-500 { color: #a0aec0; }
+        .dark .menu-item .description { color: #a0aec0; }
+        .dark .menu-item .name { color: #cbd5e0; }
+
+        .social-icon { color: inherit; display: inline-block; }
+        .social-icon.facebook svg { fill: #1877f2; }
+        .social-icon.instagram svg { fill: #C13584; }
+        .social-icon.whatsapp svg { fill: #25d366; transform: scale(1.15); }
+        
+        .no-pdf { display: flex !important; }
+        .pdf-container .no-pdf { display: none !important; }
+
+        .color-input-wrapper { position: relative; width: 100%; height: 2.5rem; }
+        .custom-color-swatch { width: 100%; height: 100%; border: 1px solid #94a3b8; border-radius: 0.25rem; cursor: pointer; }
+        .dark .custom-color-swatch { border-color: #718096; }
+        .color-input-wrapper input[type="color"] { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+        .transparent-pattern { background-image: repeating-conic-gradient(rgb(203 213 225) 0% 25%, transparent 0% 50%); background-size: 16px 16px; }
+        .dark .transparent-pattern { background-image: repeating-conic-gradient(rgb(71 85 105) 0% 25%, transparent 0% 50%); }
+
+        .mobile-menu { position: absolute; top: 100%; background-color: white; border: 1px solid #e2e8f0; border-radius: 0.375rem; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1); min-width: 200px; }
+        .dark .mobile-menu { background-color: #2d3748; border-color: #4a5568; }
+        .mobile-menu-item { display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem 1rem; white-space: nowrap; }
+        .mobile-menu-item:hover { background-color: #f1f5f9; }
+        .dark .mobile-menu-item:hover { background-color: #4a5568; }
+
+        .dark .toolbar-btn-hover-fix:hover svg {
+            color: #a0aec0;
+        }
+
+        #export-preview-modal-content .export-page {
+            border: 1px solid #ccc;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            margin: 0 auto 1.5rem auto;
+            transform-origin: top center;
+            position: relative; /* Essencial para o posicionamento do rodapé */
+        }
+        .dark #export-preview-modal-content .export-page {
+            border: 1px solid #4a5568;
+        }
+        
+		#logo-principal {
+			width: 90% !important; /* Reduz a largura para 70% (diminui 30%) do espaço original */
+			max-height: 4.0rem;   /* ~40px - ESSA É A MÁGICA: Impede que a logo aumente a altura do header */
+			margin: 0 auto;       /* Garante que a logo, agora menor, continue centralizada no seu espaço */
+		}
+		
+        .pdf-footer .menu-header-info {
+            font-size: 10px;
+            line-height: 1.2;
+            margin-top: 0;
+            margin-bottom: 0;
+        }
+        .pdf-footer > div {
+            margin-bottom: 2px;
+        }
+
+        /* Estilos para impressão */
+        @media print {
+            @page {
+                size: A4;
+                margin: 0; /* Força a remoção de margens do navegador */
+            }
+            body {
+                -webkit-print-color-adjust: exact; /* Garante que as cores de fundo sejam impressas */
+                print-color-adjust: exact;
+            }
+            body > *:not(.print-container) {
+                display: none !important;
+            }
+            .print-container {
+                display: block !important;
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+            }
+            .print-container .export-page {
+                transform: none !important;
+                box-shadow: none !important;
+                border: none !important;
+                margin: 0 !important;
+                page-break-after: always;
+                height: 100vh; /* Garante que a página ocupe a altura da folha */
+            }
+            .print-container .export-page:last-child {
+                page-break-after: auto;
+            }
+        }
+		
+
+        /* ======================================================================== */
+        /* --- BLOCO ÚNICO E DEFINITIVO PARA TODA A RESPONSIVIDADE --- */
+        /* ======================================================================== */
+
+        /* --- 1. Regras para a PRÉ-VISUALIZAÇÃO PRINCIPAL (Telas de Tablet/Celular) --- */
+        @media (max-width: 1023px) {
+            #menu-preview {
+                /* Escala o preview para caber na tela */
+                transform: scale(var(--preview-scale, 1));
+                transform-origin: top center;
+                /* Compensa a altura "invisível" que o navegador reserva após escalar */
+                margin-bottom: calc( (842px * (1 - var(--preview-scale, 1))) * -1 ); 
+            }
+        }
+
+        /* --- 2. Regras para os MODAIS (Apenas Telas de Celular) --- */
+        @media (max-width: 767px) {
+            /* Modal de confirmação/aviso genérico */
+            #custom-modal {
+                padding: 1.25rem 1rem;
+                width: 95%;
+            }
+
+            /* Modal de Exportação (POPUP) vira TELA CHEIA */
+            #export-preview-modal-overlay {
+                padding: 0; /* Remove padding para o modal colar nas bordas */
+            }
+            #export-preview-modal {
+                width: 100vw;   /* 100% da largura da tela */
+                height: 100vh;  /* 100% da altura da tela */
+                max-width: 100%;
+                max-height: 100%;
+                border-radius: 0; /* Remove bordas arredondadas */
+            }
+
+            /* Área de conteúdo do modal de exportação */
+            #export-preview-modal-content {
+                padding: 0.5rem; /* Um pequeno respiro nas bordas */
+            }
+        }
+	
+    </style>
+</head>
+<body class="text-slate-800" style="background-color: #1A202C;">
+
+    <svg style="height:0;">
+        <defs>
+            <linearGradient id="ig-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" style="stop-color:#405DE6;stop-opacity:1" /> <stop offset="25%" style="stop-color:#5851DB;stop-opacity:1" /> <stop offset="50%" style="stop-color:#833AB4;stop-opacity:1" /> <stop offset="75%" style="stop-color:#C13584;stop-opacity:1" /> <stop offset="100%" style="stop-color:#E1306C;stop-opacity:1" /> <stop offset="125%" style="stop-color:#FD1D1D;stop-opacity:1" /> <stop offset="150%" style="stop-color:#F56040;stop-opacity:1" /> <stop offset="175%" style="stop-color:#F77737;stop-opacity:1" /> <stop offset="200%" style="stop-color:#FCAF45;stop-opacity:1" />
+            </linearGradient>
+        </defs>
+    </svg>
+
+    <div class="main-container">
+        <header class="p-4 bg-white shadow-md z-20 flex-shrink-0 flex justify-between items-center border-b-2 border-slate-200">
+        
+            <div class="hidden lg:flex flex-col items-start">
+                <div id="desktop-left-toolbar" class="flex gap-2">
+                    <button id="new-cardapio-btn" class="p-2 rounded-md bg-slate-200 hover:bg-slate-300 toolbar-btn-hover-fix" title="Criar Novo Cardápio"><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-slate-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg></button>
+                    <button id="open-cardapio-btn" class="p-2 rounded-md bg-slate-200 hover:bg-slate-300 toolbar-btn-hover-fix" title="Abrir Cardápio Existente"><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-slate-700" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 19a2 2 0 01-2-2V7a2 2 0 012-2h4l2 2h4a2 2 0 012 2v1M5 19h14a2 2 0 002-2v-5a2 2 0 00-2-2H9a2 2 0 00-2 2v5a2 2 0 01-2 2z" /></svg></button>
+                    <button id="save-cardapio-btn" class="p-2 rounded-md bg-slate-200 hover:bg-slate-300 toolbar-btn-hover-fix" title="Salvar"><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-slate-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" /></svg></button>					
+                    <button id="save-as-cardapio-btn" class="p-2 rounded-md bg-slate-200 hover:bg-slate-300 toolbar-btn-hover-fix" title="Salvar Como..."><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-slate-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10.5v6m3-3H9m4.06-7.19l-2.12-2.12a1.5 1.5 0 00-1.061-.44H4.5A2.25 2.25 0 002.25 6v12a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9a2.25 2.25 0 00-2.25-2.25h-5.379a1.5 1.5 0 01-1.06-.44z" /></svg></button>
+                    <button id="close-cardapio-btn" class="p-2 rounded-md bg-slate-200 hover:bg-slate-300 toolbar-btn-hover-fix" title="Fechar Cardápio"><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-slate-700" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg></button>
+                    <button id="delete-cardapio-btn" class="p-2 rounded-md bg-slate-200 hover:bg-slate-300" title="Deletar Cardápio"><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 2 0 00-1-1h-4a1 2 0 00-1 1v3M4 7h16" /></svg></button>
+                    <button id="exit-btn" class="p-2 rounded-md bg-slate-200 hover:bg-slate-300" title="Sair do Sistema"><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5.636 5.636a9 9 0 1012.728 0M12 3v9" /></svg></button>
+                </div>
+                <p id="current-filename-display" class="text-xs text-slate-500 font-sans h-4 mt-1 text-left w-64 truncate"></p>
+            </div>
+            
+            <div class="lg:hidden relative z-30">
+                <button id="mobile-menu-actions-btn" class="p-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" /></svg>
+                </button>
+                <div id="mobile-menu-actions" class="mobile-menu left-0 hidden"></div>
+            </div>
+
+            <div class="text-center absolute left-1/2 -translate-x-1/2 lg:relative lg:left-0 lg:translate-x-0 w-36 sm:w-48 md:w-56 lg:w-64 xl:w-72">
+                <picture>
+                    <source srcset="assets/logotextdarkbcg.svg" media="(prefers-color-scheme: dark)">
+                    <img id="logo-principal" src="assets/logotextclearbcg.svg" alt="Logo QuickMenu Pro" class="inline-block w-full h-auto">
+                </picture>
+            </div>
+
+            <div class="hidden lg:flex flex-col items-end">
+                <div id="desktop-right-toolbar" class="flex gap-2">
+                    <button id="refresh-btn" class="p-2 rounded-md bg-slate-200 hover:bg-slate-300 toolbar-btn-hover-fix" title="Sincronizar Preview"><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-slate-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0011.664 0l3.18-3.182m0-4.991v4.99" /></svg></button>
+                    <button id="swap-panels-btn" class="p-2 rounded-md bg-slate-200 hover:bg-slate-300 toolbar-btn-hover-fix" title="Inverter Painéis"><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-slate-700" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" /></svg></button>
+                    <button id="toggle-preview-btn" class="p-2 rounded-md bg-slate-200 hover:bg-slate-300 toolbar-btn-hover-fix" title="Foco no Editor"><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-slate-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h12a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2V6z" /></svg></button>
+                    <button id="toggle-editor-btn" class="p-2 rounded-md bg-slate-200 hover:bg-slate-300 toolbar-btn-hover-fix" title="Foco no Preview"><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-slate-700" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg></button>
+                    <button id="help-btn" class="p-2 rounded-md bg-slate-200 hover:bg-slate-300 toolbar-btn-hover-fix" title="Ajuda">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-slate-700" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9 5.25h.008v.008H12v-.008z" />
+                        </svg>
+                        </button>
+                    <button id="dark-mode-btn" class="p-2 rounded-md bg-slate-200 hover:bg-slate-300" title="Alternar Modo Escuro">
+                        <svg class="h-5 w-5 text-slate-700" id="moon-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" /></svg>
+                        <svg class="h-5 w-5 text-yellow-400 hidden" id="sun-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
+                    </button>
+                </div>
+                <p id="view-mode-display" class="text-xs text-slate-500 font-sans h-4 mt-1 text-right w-48 truncate"></p>
+            </div>
+
+            <div class="lg:hidden relative z-30">
+                <button id="mobile-menu-tools-btn" class="p-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z" /></svg>
+                </button>
+                <div id="mobile-menu-tools" class="mobile-menu right-0 hidden"></div>
+            </div>
+
+        </header>
+
+        <main id="content-wrapper" class="content-wrapper grid grid-cols-1 lg:grid-cols-2 gap-4 p-4">
+            <div id="editor-section" class="panel rounded-lg bg-white shadow-lg transition-all duration-300 order-1 lg:order-1">
+                <div class="panel-header p-4 border-b border-slate-300 flex justify-between items-center">
+                    <h2 class="text-2xl font-bold">Editor</h2>
+                </div>
+                <div id="editor" class="scrollable-content p-4 lg:p-6 space-y-6">
+                </div>
+            </div>
+            <div id="preview-section" class="panel rounded-lg bg-white shadow-lg transition-all duration-300 order-2 lg:order-2">
+                <div class="panel-header p-4 border-b border-slate-300 flex justify-between items-center">
+                    <h2 class="text-2xl font-bold">Pré-visualização</h2>
+                    <div class="flex items-center gap-2">
+                        <div id="zoom-controls" class="hidden md:flex gap-1">
+                            <button id="zoom-out-btn" class="px-2 py-1 rounded-md bg-slate-200 hover:bg-slate-300 text-slate-700" title="Diminuir Zoom">-</button>
+                            <button id="zoom-in-btn" class="px-2 py-1 rounded-md bg-slate-200 hover:bg-slate-300 text-slate-700" title="Aumentar Zoom">+</button>
+                            <span id="zoom-percentage" class="px-2 py-1 font-semibold text-sm rounded-md bg-slate-200 text-slate-700">100%</span>
+                            <button id="zoom-reset-btn" class="px-2 py-1 rounded-md bg-slate-200 hover:bg-slate-300 text-slate-700" title="Redefinir Zoom">Reset</button>
+                        </div>
+                        <button id="export-btn" class="px-4 py-2 text-sm font-semibold text-white bg-blue-600 rounded-md hover:bg-blue-700 flex items-center gap-2">
+                            Exportar Cardápio
+                        </button>
+                    </div>
+                </div>
+                <div class="scrollable-content px-4 pb-4 overflow-auto">
+                    <div class="preview-wrapper"> 
+                        <div id="menu-preview" class="menu-preview w-full mx-auto" style="max-width: 595px; min-height: 842px; padding: 0.75in 0.5in;"></div>
+                    </div>
+                </div>
+                
+        </main>
+        <footer class="text-center text-[10px] text-slate-800 dark:text-slate-400 py-1 bg-slate-200 flex-shrink-0">
+            Copyright© 2025 WhizzyTools - Todos os Direitos Reservados
+        </footer>
+    </div>
+    
+    <div id="custom-modal-overlay" class="fixed inset-0 bg-black bg-opacity-50 hidden justify-center items-center z-50">
+        <div id="custom-modal" class="bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 rounded-lg shadow-2xl p-6 w-11/12 md:max-w-lg max-h-[90vh] flex flex-col">
+            <h3 id="custom-modal-title" class="text-xl font-bold mb-4 flex-shrink-0"></h3>
+            <div id="custom-modal-content" class="mb-6 overflow-y-auto flex-grow"></div>
+            <div id="custom-modal-actions" class="flex justify-end gap-4 flex-shrink-0"></div>
+        </div>
+    </div>
+    
+    <div id="export-preview-modal-overlay" class="fixed inset-0 bg-black bg-opacity-75 hidden justify-center items-start z-[60] p-4 overflow-y-auto">
+        <div id="export-preview-modal" class="bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 rounded-lg shadow-2xl w-full max-w-4xl max-h-full flex flex-col">
+            <div class="p-4 border-b dark:border-slate-600 flex justify-between items-center flex-shrink-0">
+                <h3 class="text-xl font-bold">Pré-visualização da Exportação</h3>
+                <div class="flex items-center gap-2">
+                <button id="export-preview-print-btn" title="Imprimir" class="p-2 rounded-full bg-slate-200 hover:bg-slate-300 dark:bg-slate-600 dark:hover:bg-slate-700">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 7.5l3 2.25-3 2.25m4.5 0h3m-9 8.25h13.5A2.25 2.25 0 0021 18V6a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 6v12a2.25 2.25 0 002.25 2.25z" />
+                    </svg>
+                    </button>
+                    <button id="close-export-preview-btn" title="Fechar" class="p-2 rounded-full bg-slate-200 hover:bg-slate-300 dark:bg-slate-600 dark:hover:bg-slate-700">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+                    </button>
+                </div>
+            </div>
+            <div id="export-preview-modal-content" class="p-6 overflow-y-auto flex-grow bg-slate-100 dark:bg-slate-900">
+            </div>
+            <div id="export-preview-modal-actions" class="p-2 border-t dark:border-slate-600 flex-shrink-0">
+                </div>
+        </div>
+    </div>
+
+    <input type="file" id="load-data-input" class="hidden" accept=".json">
+
+    <script>
+    // --- ESTADO DA APLICAÇÃO ---
+    let currentCardapio = null; 
+    let currentFileHandle = null;
+    let currentFileName = null;
+    let isDirty = false;
+    let currentZoom = 1.0;
+	
+    const ICONS = {
+        facebook: `<svg xmlns="http://www.w3.org/2000/svg" class="w-full h-full" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.373 0 0 5.373 0 12c0 6.016 4.385 11.002 10.125 11.854V15.42h-2.91v-3.414h2.91v-2.616c0-2.88 1.76-4.453 4.33-4.453 1.243 0 2.302.22 2.613.315v3.023h-1.782c-1.408 0-1.68.67-1.68 1.65v2.17H16.5l-.42 3.414h-2.886v6.435C19.615 23.002 24 18.016 24 12c0-6.627-5.373-12-12-12z"/></svg>`,
+        instagram: `<svg xmlns="http://www.w3.org/2000/svg" class="w-full h-full" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 1.266.06 2.095.275 2.88.585a4.92 4.92 0 0 1 2.88 2.88c.31.785.525 1.614.585 2.88.058 1.266.07 1.646.07 4.85s-.012 3.584-.07 4.85c-.06 1.266-.275 2.095-.585 2.88a4.92 4.92 0 0 1-2.88 2.88c-.785.31-1.614.525-2.88.585-1.266.058-1.646.07-4.85.07s-3.584-.012-4.85-.07c-1.266-.06-2.095-.275-2.88-.585a4.92 4.92 0 0 1-2.88-2.88c-.31-.785-.525-1.614-.585-2.88-.058-1.266-.07-1.646-.07-4.85s.012-3.584.07-4.85c.06-1.266.275-2.095.585-2.88a4.92 4.92 0 0 1 2.88-2.88c.785-.31 1.614-.525 2.88-.585C8.416 2.175 8.796 2.163 12 2.163zm0 1.8c-3.14 0-3.504.012-4.72.07-1.132.05-1.78.25-2.184.42-.48.2-.82.43-1.18.79s-.59.7-.79 1.18c-.17.404-.37.952-.42 2.084-.058 1.215-.07 1.58-.07 4.62s.012 3.405.07 4.62c.05 1.132.25 1.78.42 2.184.2.48.43.82.79 1.18s.7.59 1.18.79c.404.17.952.37 2.084.42 1.215.058 1.58.07 4.62.07s3.405-.012 4.62-.07c1.132-.05 1.78-.25 2.184-.42.48-.2.82-.43 1.18-.79s.59-.7.79-1.18c.17-.404.37-.952-.42-2.084.058-1.215.07-1.58.07-4.62s-.012-3.405-.07-4.62c-.05-1.132-.25-1.78-.42-2.184a3.31 3.31 0 0 0-.79-1.18 3.31 3.31 0 0 0-1.18-.79c-.404-.17-.952-.37-2.084-.42-1.215-.058-1.58-.07-4.62-.07zM12 7.25a4.75 4.75 0 1 0 0 9.5 4.75 4.75 0 0 0 0-9.5zm0 7.75a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm6.5-8.5a1.125 1.125 0 1 0 0-2.25 1.125 1.125 0 0 0 0 2.25z"/></svg>`,
+        whatsapp: `<svg xmlns="http://www.w3.org/2000/svg" class="w-full h-full" viewBox="0 0 24 24"><path d="M12.04 2C6.58 2 2.16 6.38 2.16 11.5c0 1.71.44 3.38 1.26 4.82l-1.34 4.9L7.2 19.86a9.9 9.9 0 004.84.94h.01c5.46 0 9.87-4.42 9.87-9.87S17.5 2 12.04 2zm4.83 11.33c-.27.43-1.03.82-1.42.87-.4.05-.82.07-1.24-.04-1.12-.27-2.2-.83-3.1-1.6-1.14-1-1.9-2.2-2.13-2.6-.23-.4-.48-.84-.48-1.4 0-.54.26-1.02.6-1.35.3-.3.66-.4.9-.4.24 0 .47.01.68.03.3.02.48.05.68.38.2.33.68 1.63.74 1.75.05.12.1.27.02.42-.08.15-.17.25-.3.4-.14.14-.28.3-.42.47-.14.15-.3.32-.13.6.16.28.72 1.23 1.48 1.95.9.85 1.73 1.1 2.18 1.22.45.12.72.1.96-.08.26-.2.45-.5.6-.68.14-.18.3-.2.47-.1.17.1.75.35.88.42.13.06.25.1.28.14.03.04.03.3-.2.72z"/></svg>`,
+    };
+    
+
+    // --- ESTRUTURA DE DADOS ---
+    function createNewCardapioData() {
+        return {
+            id: Date.now(),
+            params: {
+                corporateName: '', tradingName: '', motto1: '', motto2: '', address: '', complement: '',
+                city_uf: '', cnpj: '', phone: '', whatsapp: '', email: '', website: '', facebook: '',
+                instagram: '', ownerName: '', managerName: '', openingHours: '', observations: '', logo: ''
+            },
+            config: {
+                logo: { show: true, location: 'header', alignment: 'center', size: 'medium' },
+                corporateName: { show: true, location: 'header', alignment: 'center', size: 'small', format: { bold: false, italic: false, underline: false } },
+                tradingName: { show: true, location: 'header', alignment: 'center', size: 'large', format: { bold: false, italic: false, underline: false } },
+                motto1: { show: true, location: 'header', alignment: 'center', size: 'medium', format: { bold: false, italic: false, underline: false } },
+                motto2: { show: true, location: 'header', alignment: 'center', size: 'medium', format: { bold: false, italic: false, underline: false } },
+                address: { show: true, location: 'header', alignment: 'center', size: 'small', format: { bold: false, italic: false, underline: false } },
+                complement: { show: true, location: 'header', alignment: 'center', size: 'small', format: { bold: false, italic: false, underline: false } },
+                city_uf: { show: true, location: 'header', alignment: 'center', size: 'small', format: { bold: false, italic: false, underline: false } },
+                cnpj: { show: true, location: 'header', alignment: 'center', size: 'small', format: { bold: false, italic: false, underline: false } },
+                phone: { show: true, location: 'header', alignment: 'center', size: 'medium', format: { bold: false, italic: false, underline: false } },
+                whatsapp: { show: true, location: 'header', alignment: 'center', size: 'medium', format: { bold: false, italic: false, underline: false } },
+                email: { show: true, location: 'header', alignment: 'center', size: 'small', format: { bold: false, italic: false, underline: false } },
+                website: { show: true, location: 'header', alignment: 'center', size: 'small', format: { bold: false, italic: false, underline: false } },
+                facebook: { show: true, location: 'header', alignment: 'center', size: 'small', format: { bold: false, italic: false, underline: false } },
+                instagram: { show: true, location: 'header', alignment: 'center', size: 'small', format: { bold: false, italic: false, underline: false } },
+                ownerName: { show: true, location: 'header', alignment: 'center', size: 'small', format: { bold: false, italic: false, underline: false } },
+                managerName: { show: true, location: 'header', alignment: 'center', size: 'small', format: { bold: false, italic: false, underline: false } },
+                openingHours: { show: true, location: 'header', alignment: 'center', size: 'small', format: { bold: false, italic: false, underline: false } },
+                observations: { show: true, location: 'header', alignment: 'center', size: 'small', format: { bold: false, italic: false, underline: false } }
+            },
+            companyColors: {
+                background: '#ffffff', fantasyName: '#2c3e50', headerFooterText: '#7f8c8d', lines: '#2c3e50',
+                category: '#2c3e50', item: '#34495e', variation: '#34495e', price: '#c0392b',
+                isBackgroundTransparent: false
+            },
+            headerOptions: {
+                showCodesInMenu: false, 
+                paginate: false, 
+                pageNumPos: 'center',
+                pageNumFormat: { bold: false, italic: false, underline: false },
+                topPhoneShow: false, 
+                topPhoneAlignment: 'right', 
+                topPhoneFormat: { bold: false, italic: false, underline: false }
+            },
+            style: {
+                fontTitle: "'Playfair Display', serif", fontBody: "'Lato', sans-serif",
+                productImageSize: 'small', imagePosition: 'right', borderStyle: 'solid'
+            },
+            categories: []
+        };
+    }
+
+    // --- FUNÇÕES DE RENDERIZAÇÃO ---
+    function renderAll() {
+        updateToolbarState();
+        renderEditor();
+        renderPreview();
+        updateHeaderAndFooter();
+		setTimeout(updatePreviewScale, 50);
+    }
+
+    function updateHeaderAndFooter(){
+        updateHeaderFileName();
+        updateViewModeDisplay();
+    }
+
+    function showWelcomeMessage(container) {
+        container.innerHTML = `
+            <div class="text-center p-10 dark:bg-slate-800 rounded-lg">
+                <h3 class="text-2xl font-bold text-slate-700 dark:text-slate-200">Bem-vindo ao QuickMenu Pro</h3>
+                <p class="mt-2 text-slate-500 dark:text-slate-400">Para começar, crie um novo cardápio ou abra um existente.</p>
+            </div>
+        `;
+    }
+
+    function renderEditor() {
+        const container = document.getElementById('editor');
+        container.innerHTML = '';
+        if (!currentCardapio) {
+            showWelcomeMessage(container);
+            return;
+        }
+        container.appendChild(createParametersUI(currentCardapio.params));
+        container.appendChild(createConfigUI(currentCardapio));
+        container.appendChild(createGlobalOptionsUI(currentCardapio));
+        
+        const composicaoWrapper = document.createElement('details');
+        composicaoWrapper.className = 'bg-white p-4 rounded-lg border border-slate-500 shadow-sm font-sans';
+        composicaoWrapper.innerHTML = `<summary class="font-bold text-lg cursor-pointer flex justify-between items-center">Composição do Cardápio <svg class="collapse-icon h-6 w-6 text-slate-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" /></svg></summary>`;
+        
+        const composicaoContent = document.createElement('div');
+        composicaoContent.className = 'mt-4';
+        composicaoWrapper.appendChild(composicaoContent);
+        
+        const categoriesContainer = document.createElement('div');
+        categoriesContainer.id = 'categories-container';
+        categoriesContainer.className = 'space-y-4';
+        
+        const addCategoryButton = document.createElement('button');
+        addCategoryButton.id = 'add-category-btn';
+        addCategoryButton.className = 'w-auto self-start mt-4 px-4 py-2 text-sm font-semibold text-white bg-blue-600 rounded-md hover:bg-blue-700';
+        addCategoryButton.textContent = '+ Adicionar Categoria';
+
+        currentCardapio.categories.forEach((cat, catIdx) => {
+            categoriesContainer.appendChild(createCategoryUI(cat, catIdx));
+        });
+
+        composicaoContent.appendChild(categoriesContainer);
+        composicaoContent.appendChild(addCategoryButton);
+        container.appendChild(composicaoWrapper);
+    }
+    
+    function createParametersUI(params) {
+        const wrapper = document.createElement('details');
+        wrapper.className = 'bg-white p-4 rounded-lg border border-slate-500 shadow-sm font-sans';
+        wrapper.innerHTML = `<summary class="font-bold text-lg cursor-pointer flex justify-between items-center">Dados do Estabelecimento <svg class="collapse-icon h-6 w-6 text-slate-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" /></svg></summary>`;
+        const contentDiv = document.createElement('div');
+        contentDiv.className = 'mt-4 grid grid-cols-1 md:grid-cols-2 gap-4 data-section';
+        contentDiv.dataset.section = 'params';
+        const fields = [
+            { id: 'corporateName', label: 'Razão Social', type: 'text' }, { id: 'tradingName', label: 'Nome Fantasia', type: 'text' },
+            { id: 'motto1', label: 'Slogan 1', type: 'text' }, { id: 'motto2', label: 'Slogan 2', type: 'text' },
+            { id: 'address', label: 'Endereço', type: 'text' }, { id: 'complement', label: 'Complemento', type: 'text' },
+            { id: 'city_uf', label: 'Cidade-UF', type: 'text' }, { id: 'cnpj', label: 'CNPJ', type: 'text' },
+            { id: 'phone', label: 'Telefone', type: 'tel' }, { id: 'whatsapp', label: 'WhatsApp', type: 'tel' },
+            { id: 'email', label: 'Email', type: 'email' }, { id: 'website', label: 'Website', type: 'url' },
+            { id: 'facebook', label: 'Facebook', type: 'text' }, { id: 'instagram', label: 'Instagram', type: 'text' },
+            { id: 'ownerName', label: 'Nome do Proprietário', type: 'text' }, { id: 'managerName', label: 'Nome do Gerente', type: 'text' },
+            { id: 'openingHours', label: 'Horário de Funcionamento', type: 'textarea' }, { id: 'observations', label: 'Observações', type: 'textarea' },
+        ];
+        fields.forEach(field => {
+            const fieldDiv = document.createElement('div');
+            fieldDiv.innerHTML = `<label for="param-${field.id}" class="block text-sm font-medium mb-1">${field.label}</label>`;
+            if (field.type === 'textarea') {
+                const textarea = document.createElement('textarea');
+                textarea.id = `param-${field.id}`; textarea.dataset.fieldId = field.id; textarea.className = 'w-full p-2 rounded input-field';
+                textarea.rows = 3; textarea.value = params[field.id] || '';
+                fieldDiv.appendChild(textarea);
+            } else {
+                const input = document.createElement('input');
+                input.id = `param-${field.id}`; input.type = field.type; input.dataset.fieldId = field.id;
+                input.className = 'w-full p-2 rounded input-field'; input.value = params[field.id] || '';
+                fieldDiv.appendChild(input);
+            }
+            contentDiv.appendChild(fieldDiv);
+        });
+        const logoDiv = document.createElement('div');
+        logoDiv.className = 'col-span-full';
+        logoDiv.innerHTML = `
+            <label class="block text-sm font-medium mb-1">Logo da Empresa</label>
+            <div>
+                <label for="param-logo-input" class="cursor-pointer bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md text-sm font-semibold">Carregar Logo</label>
+                <input type="file" id="param-logo-input" data-field="logo" class="hidden" accept="image/*">
+                <span class="ml-2 text-sm text-slate-500 dark:text-slate-400 truncate" id="logo-filename">${currentCardapio.params.logo ? 'Imagem Carregada' : 'Nenhuma imagem selecionada'}</span>
+            </div>`;
+        contentDiv.appendChild(logoDiv);
+        wrapper.appendChild(contentDiv);
+        return wrapper;
+    }
+
+    function createConfigUI(currentCardapioData) {
+        const config = currentCardapioData.config;
+        if (!currentCardapio.headerOptions.pageNumFormat) {
+            currentCardapio.headerOptions.pageNumFormat = { bold: false, italic: false, underline: false };
+        }
+
+        const wrapper = document.createElement('details');
+        wrapper.className = 'bg-white p-4 rounded-lg border border-slate-500 shadow-sm font-sans';
+        wrapper.innerHTML = `<summary class="font-bold text-lg cursor-pointer flex justify-between items-center">Configurações de Exibição <svg class="collapse-icon h-6 w-6 text-slate-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" /></svg></summary>`;
+        
+        const contentDiv = document.createElement('div');
+        contentDiv.className = 'mt-4 space-y-4 data-section';
+        contentDiv.dataset.section = 'config';
+        wrapper.appendChild(contentDiv);
+
+        let fieldsHTML = `
+            <div class="border-b border-slate-500 pb-4">
+                <h4 class="font-semibold text-sm mb-2 text-slate-600">Logo</h4>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-2 text-sm items-center">
+                    <label class="flex items-center gap-1"><input type="checkbox" data-field-id="logo" data-config="show" ${config.logo.show ? 'checked' : ''}> Exibir</label>
+                    <div class="col-span-1"><select data-field-id="logo" data-config="alignment" class="p-2 rounded input-field w-full text-sm" ${config.logo.show ? '' : 'disabled'}><option value="left">Esquerda</option><option value="center">Centro</option><option value="right">Direita</option></select></div>
+                    <div class="col-span-2 md:col-span-1"><select data-field-id="logo" data-config="size" class="p-2 rounded input-field w-full text-sm" ${config.logo.show ? '' : 'disabled'}><option value="small">Pequena</option><option value="medium">Média</option><option value="large">Grande</option></select></div>
+                </div>
+            </div>
+            <div class="border-b border-slate-500 pb-4">
+                <h4 class="font-semibold text-sm mb-2 text-slate-600">Telefone em destaque</h4>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-2 text-sm items-center">
+                    <label class="flex items-center gap-1"><input type="checkbox" data-field="topPhoneShow" onchange="applyFormat(this)" ${currentCardapio.headerOptions.topPhoneShow ? 'checked' : ''}> Exibir no Topo</label>
+                    <div class="col-span-1"><select data-field="topPhoneAlignment" class="p-2 rounded input-field w-full text-sm" ${currentCardapio.headerOptions.topPhoneShow ? '' : 'disabled'}><option value="left">Esquerda</option><option value="center">Centro</option><option value="right">Direita</option></select></div>
+                    <div class="col-span-full flex items-center gap-2" data-format-target="topPhoneFormat"><label><input type="checkbox" onchange="applyFormat(this)" data-format="bold" ${currentCardapio.headerOptions.topPhoneFormat.bold ? 'checked' : ''}><b>B</b></label><label><input type="checkbox" onchange="applyFormat(this)" data-format="italic" ${currentCardapio.headerOptions.topPhoneFormat.italic ? 'checked' : ''}><i>I</i></label><label><input type="checkbox" onchange="applyFormat(this)" data-format="underline" ${currentCardapio.headerOptions.topPhoneFormat.underline ? 'checked' : ''}><u>U</u></label></div>
+                </div>
+            </div>`;
+
+        const fields = [
+            { id: 'corporateName', label: 'Razão Social', sl: 'header' }, { id: 'tradingName', label: 'Nome Fantasia', sl: 'header' },
+            { id: 'motto1', label: 'Slogan 1', sl: 'header' }, { id: 'motto2', label: 'Slogan 2', sl: 'header' },
+            { id: 'address', label: 'Endereço', sl: 'header' }, { id: 'complement', label: 'Complemento', sl: 'header' },
+            { id: 'city_uf', label: 'Cidade-UF', sl: 'header' }, { id: 'cnpj', label: 'CNPJ', sl: 'header' },
+            { id: 'phone', label: 'Telefone', sl: 'both' }, { id: 'whatsapp', label: 'WhatsApp', sl: 'both' },
+            { id: 'email', label: 'Email', sl: 'both' }, { id: 'website', label: 'Website', sl: 'both' },
+            { id: 'facebook', label: 'Facebook', sl: 'both' }, { id: 'instagram', label: 'Instagram', sl: 'both' },
+            { id: 'ownerName', label: 'Proprietário', sl: 'both' }, { id: 'managerName', label: 'Gerente', sl: 'both' },
+            { id: 'openingHours', label: 'Funcionamento', sl: 'both' }, { id: 'observations', label: 'Observações', sl: 'both' },
+        ];
+        
+        fields.forEach(field => {
+            const fieldData = config[field.id];
+            let locationSelect = (field.sl === 'both')
+                ? `<select data-field-id="${field.id}" data-config="location" class="p-2 rounded input-field w-full text-sm"><option value="header">Cabeçalho</option><option value="footer">Rodapé</option></select>`
+                : `<input type="hidden" data-field-id="${field.id}" data-config="location" value="header">`;
+            fieldsHTML += `
+                <div class="border-b border-slate-500 pb-4">
+                    <h4 class="font-semibold text-sm mb-2 text-slate-600">${field.label}</h4>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-2 text-sm items-center">
+                        <label class="flex items-center gap-1"><input type="checkbox" data-field-id="${field.id}" data-config="show" ${fieldData.show ? 'checked' : ''}> Exibir</label>
+                        <div class="flex items-center gap-2" data-format-target="${field.id}"><label><input type="checkbox" onchange="applyFormat(this)" data-format="bold" ${fieldData.format.bold ? 'checked' : ''}><b>B</b></label><label><input type="checkbox" onchange="applyFormat(this)" data-format="italic" ${fieldData.format.italic ? 'checked' : ''}><i>I</i></label><label><input type="checkbox" onchange="applyFormat(this)" data-format="underline" ${fieldData.format.underline ? 'checked' : ''}><u>U</u></label></div>
+                        <div class="col-span-1">${locationSelect}</div>
+                        <div class="col-span-2 md:col-span-1"><select data-field-id="${field.id}" data-config="alignment" class="p-2 rounded input-field w-full text-sm"><option value="left">Esquerda</option><option value="center">Centro</option><option value="right">Direita</option></select></div>
+                    </div>
+                </div>`;
+        });
+        
+        fieldsHTML += `
+            <div class="border-b border-slate-500 pb-4">
+                 <h4 class="font-semibold text-sm mb-2 text-slate-600">Paginar Cardápio</h4>
+                 <div class="grid grid-cols-2 md:grid-cols-4 gap-2 text-sm items-center">
+                  <label class="flex items-center gap-1"><input type="checkbox" data-field="paginate" ${currentCardapio.headerOptions.paginate ? 'checked' : ''}> Paginar</label>
+                  <div class="col-span-1">
+                          <select data-field="pageNumPos" class="p-2 rounded w-full text-sm input-field" ${currentCardapio.headerOptions.paginate ? '' : 'disabled'}>
+                               <option value="left">Esquerda</option>
+                               <option value="center">Centro</option>
+                               <option value="right">Direita</option>
+                          </select>
+                  </div>
+                  <div class="col-span-full md:col-span-2 flex items-center gap-2" data-format-target="pageNumFormat">
+                          <label><input type="checkbox" onchange="applyFormat(this)" data-format="bold" ${currentCardapio.headerOptions.pageNumFormat.bold ? 'checked' : ''} ${currentCardapio.headerOptions.paginate ? '' : 'disabled'}><b>B</b></label>
+                          <label><input type="checkbox" onchange="applyFormat(this)" data-format="italic" ${currentCardapio.headerOptions.pageNumFormat.italic ? 'checked' : ''} ${currentCardapio.headerOptions.paginate ? '' : 'disabled'}><i>I</i></label>
+                          <label><input type="checkbox" onchange="applyFormat(this)" data-format="underline" ${currentCardapio.headerOptions.pageNumFormat.underline ? 'checked' : ''} ${currentCardapio.headerOptions.paginate ? '' : 'disabled'}><u>U</u></label>
+                  </div>
+                 </div>
+            </div>`;
+
+        contentDiv.innerHTML = fieldsHTML;
+        
+        // Apply loaded values after HTML is in the DOM
+        contentDiv.querySelector(`select[data-field-id="logo"][data-config="alignment"]`).value = config.logo.alignment;
+        contentDiv.querySelector(`select[data-field-id="logo"][data-config="size"]`).value = config.logo.size;
+        contentDiv.querySelector(`select[data-field="topPhoneAlignment"]`).value = currentCardapio.headerOptions.topPhoneAlignment;
+        contentDiv.querySelector(`select[data-field="pageNumPos"]`).value = currentCardapio.headerOptions.pageNumPos;
+
+        fields.forEach(field => {
+            const fieldData = config[field.id];
+            const locSel = contentDiv.querySelector(`select[data-field-id="${field.id}"][data-config="location"]`);
+            if (locSel) locSel.value = fieldData.location;
+            contentDiv.querySelector(`select[data-field-id="${field.id}"][data-config="alignment"]`).value = fieldData.alignment;
+        });
+
+        return wrapper;
+    }
+    
+    function createGlobalOptionsUI(cardapio) {
+        const wrapper = document.createElement('details');
+        wrapper.className = 'bg-white p-4 rounded-lg border border-slate-500 shadow-sm font-sans';
+        wrapper.innerHTML = `<summary class="font-bold text-lg cursor-pointer flex justify-between items-center">Configurações de Estilo <svg class="collapse-icon h-6 w-6 text-slate-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" /></svg></summary>`;
+        
+        const contentDiv = document.createElement('div');
+        contentDiv.className = 'mt-4 space-y-4 data-section';
+        wrapper.appendChild(contentDiv);
+
+        const colors = cardapio.companyColors;
+        const colorInputsHTML = [
+            { label: 'Fundo', field: 'background', id: 'background-color-input', swatchId: 'background-color-swatch', disabled: colors.isBackgroundTransparent },
+            { label: 'Nome', field: 'fantasyName' },
+            { label: 'Dados', field: 'headerFooterText' },
+            { label: 'Linhas', field: 'lines' },
+            { label: 'Categorias', field: 'category' },
+            { label: 'Itens', field: 'item' },
+            { label: 'Variações', field: 'variation' },
+            { label: 'Preços', field: 'price' }
+        ].map(c => `
+            <div>
+                <label class="font-medium text-sm block">${c.label}</label>
+                <div class="color-input-wrapper">
+                    <div ${c.swatchId ? `id="${c.swatchId}"` : ''} class="custom-color-swatch" style="background-color: ${colors[c.field]};"></div>
+                    <input type="color" ${c.id ? `id="${c.id}"` : ''} data-field="${c.field}" value="${colors[c.field]}" ${c.disabled ? 'disabled' : ''}>
+                </div>
+            </div>
+        `).join('');
+
+        contentDiv.innerHTML = `
+            <div class="col-span-full font-semibold text-slate-600 text-sm border-b border-slate-500 pb-2 mb-2">Cores do Cardápio</div>
+            <div class="flex items-center gap-2 mb-4"><label class="font-medium text-sm">Fundo Transparente</label><input type="checkbox" id="transparent-background-check" onchange="toggleBackgroundColorInput(this)" ${cardapio.companyColors.isBackgroundTransparent ? 'checked' : ''}></div>
+            <div id="color-options-grid" class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                ${colorInputsHTML}
+            </div>
+            <div class="col-span-full grid grid-cols-2 gap-4 mt-6 pt-4 border-t-2 border-slate-500">
+                <div><label class="font-medium text-sm block">Fonte Títulos</label><select data-field="fontTitle" class="p-2 border rounded w-full input-field text-sm"><option value="'Playfair Display', serif">Playfair Display</option><option value="'Montserrat', sans-serif">Montserrat</option><option value="'Poppins', sans-serif">Poppins</option><option value="'Merriweather', serif">Merriweather</option><option value="'Lobster', cursive">Lobster</option><option value="'Dancing Script', cursive">Dancing Script</option><option value="'Satisfy', cursive">Satisfy</option></select></div>
+                <div><label class="font-medium text-sm block">Fonte Corpo</label><select data-field="fontBody" class="p-2 border rounded w-full input-field text-sm"><option value="'Lato', sans-serif">Lato</option><option value="'Open Sans', sans-serif">Open Sans</option><option value="'Roboto', sans-serif">Roboto</option><option value="'Source Sans Pro', sans-serif">Source Sans Pro</option><option value="'Montserrat', sans-serif">Montserrat</option><option value="'Poppins', sans-serif">Poppins</option><option value="'Merriweather', serif">Merriweather</option></select></div>
+            </div>
+            <div class="col-span-full font-semibold text-slate-600 text-sm border-b border-slate-500 pb-2 mb-2">Corpo do Cardápio</div>
+            <div class="col-span-full grid grid-cols-2 md:grid-cols-3 gap-4 items-center">
+                <div><label class="font-medium text-sm">Tamanho Fotos</label><select data-field="productImageSize" class="p-2 border rounded w-full input-field text-sm"><option value="small">Pequena</option><option value="medium">Média</option><option value="large">Grande</option></select></div>
+                <div><label class="font-medium text-sm">Posição Fotos</label><select data-field="imagePosition" class="p-2 border rounded w-full input-field text-sm"><option value="right">Direita</option><option value="left">Esquerda</option></select></div>
+                <div><label class="font-medium text-sm">Estilo Linhas</label><select data-field="borderStyle" class="p-2 border rounded w-full input-field text-sm"><option value="solid">Sólida</option><option value="dashed">Tracejada</option><option value="dotted">Pontilhada</option></select></div>
+            </div>
+            <div class="col-span-full font-semibold text-slate-600 text-sm border-b border-slate-500 pb-2 my-2">Outras Opções</div>
+            <div class="col-span-full grid grid-cols-2 md:grid-cols-3 gap-4 items-center">
+                <div><label class="font-medium text-sm">Exibir Códigos</label><select data-field="showCodesInMenu" class="p-2 border rounded w-full input-field text-sm"><option value="false">Não</option><option value="true">Sim</option></select></div>
+            </div>`;
+
+        // Apply loaded values after HTML is in the DOM
+        ['fontTitle', 'fontBody', 'productImageSize', 'borderStyle', 'imagePosition'].forEach(field => {
+            const el = contentDiv.querySelector(`[data-field="${field}"]`);
+            if (el) { el.value = cardapio.style[field]; }
+        });
+        ['showCodesInMenu'].forEach(field => {
+            const el = contentDiv.querySelector(`[data-field="${field}"]`);
+            if (el) { el.value = String(cardapio.headerOptions[field]); }
+        });
+        
+        toggleBackgroundColorInput(contentDiv.querySelector('#transparent-background-check'));
+        
+        return wrapper;
+    }
+	
+	function renderPreview() {
+        const previewContent = document.getElementById('menu-preview');
+        const previewContainer = previewContent.parentElement;
+
+        if (!currentCardapio) {
+            previewContainer.style.backgroundImage = 'none';
+            previewContent.innerHTML = '<p class="text-center text-slate-500">Crie ou carregue um cardápio para pré-visualizar.</p>';
+            return;
+        }
+        
+        const root = document.documentElement;
+        root.style.setProperty('--font-title', currentCardapio.style.fontTitle);
+        root.style.setProperty('--font-body', currentCardapio.style.fontBody);
+        root.style.setProperty('--color-primary', currentCardapio.companyColors.fantasyName);
+        root.style.setProperty('--color-secondary', currentCardapio.companyColors.headerFooterText);
+        root.style.setProperty('--color-text', currentCardapio.companyColors.item);
+        root.style.setProperty('--color-highlight', currentCardapio.companyColors.price);
+        root.style.setProperty('--color-background', currentCardapio.companyColors.background);
+        root.style.setProperty('--border-style', currentCardapio.style.borderStyle);
+
+        if (currentCardapio.companyColors.isBackgroundTransparent) {
+            previewContent.style.backgroundColor = 'transparent';
+            const darkChecker = 'rgba(100, 116, 139, 0.1)'; 
+            const lightChecker = 'rgba(203, 213, 225, 0.4)';
+            const checkerColor = document.documentElement.classList.contains('dark') ? darkChecker : lightChecker;
+            previewContainer.style.backgroundImage = `repeating-conic-gradient(${checkerColor} 0% 25%, transparent 0% 50%)`;
+            previewContainer.style.backgroundSize = '20px 20px';
+        } else {
+            previewContent.style.backgroundColor = currentCardapio.companyColors.background;
+            previewContainer.style.backgroundImage = 'none';
+        }
+        
+        const formatStyle = (fmt) => {
+            if (!fmt) return '';
+            const styles = [];
+            if (fmt.bold) styles.push('font-weight: bold;');
+            if (fmt.italic) styles.push('font-style: italic;');
+            if (fmt.underline) styles.push('text-decoration: underline;');
+            return styles.join(' ');
+        };
+        
+        const sizeClass = { small: 'text-sm', medium: 'text-base', large: 'text-lg' };
+        const sizeTitleClass = { small: 'text-xl', medium: 'text-2xl', large: 'text-3xl' };
+        const logoSizeClass = { small: 'max-h-20', medium: 'max-h-28', large: 'max-h-36' }[currentCardapio.config.logo.size];
+        const productImageSizeClass = { small: 'w-16 h-16', medium: 'w-24 h-24', large: 'w-32 h-32' }[currentCardapio.style.productImageSize];
+        
+        const headerInfo = Object.entries(currentCardapio.config).filter(([key, data]) => data.show && data.location === 'header');
+        const footerInfo = Object.entries(currentCardapio.config).filter(([key, data]) => data.show && data.location === 'footer');
+        
+        let headerHTML = `<div class="pdf-header relative mb-4 border-b-2 pb-4 flex flex-col" style="border-bottom-style: ${currentCardapio.style.borderStyle}; border-color: ${currentCardapio.companyColors.lines};">`;
+
+        if (currentCardapio.headerOptions.topPhoneShow && currentCardapio.params.phone) {
+            const topPhoneAlignClass = { left: 'text-left', center: 'text-center', right: 'text-right' }[currentCardapio.headerOptions.topPhoneAlignment];
+            const topPhoneFormatStyle = formatStyle(currentCardapio.headerOptions.topPhoneFormat);
+            headerHTML += `<div class="w-full ${topPhoneAlignClass} mb-2" style="height: 1.5rem;"><span class="text-lg px-2 py-1 bg-transparent rounded-md" style="color: ${currentCardapio.companyColors.headerFooterText}; ${topPhoneFormatStyle}">${currentCardapio.params.phone}</span></div>`;
+        }
+        
+        const logoAlignClass = { left: 'items-start', center: 'items-center', right: 'items-end' }[currentCardapio.config.logo.alignment];
+        const logoJustifyClass = { left: 'justify-start', center: 'justify-center', right: 'justify-end' }[currentCardapio.config.logo.alignment];
+        headerHTML += `<div class="flex flex-col w-full ${logoAlignClass}">`;
+        if (currentCardapio.config.logo.show && currentCardapio.params.logo) { headerHTML += `<div class="w-full flex ${logoJustifyClass}"><img src="${currentCardapio.params.logo}" class="${logoSizeClass} object-cover mb-2"></div>`; }
+        
+        headerInfo.forEach(([key, data]) => {
+            if (key === 'logo') return;
+            const value = currentCardapio.params[key];
+            if (value) {
+                const alignClass = { left: 'text-left', center: 'text-center', right: 'text-right' }[data.alignment];
+                const flexAlignClass = { left: 'justify-start', center: 'justify-center', right: 'justify-end' }[data.alignment];
+                const textSizeClass = sizeClass[data.size] || 'text-base';
+
+                if (key === 'tradingName') {
+                    const tradingNameSize = sizeTitleClass[data.size] || 'text-4xl';
+                    headerHTML += `<h1 class="menu-header-title ${tradingNameSize} w-full ${alignClass}" style="color: ${currentCardapio.companyColors.fantasyName}; ${formatStyle(data.format)}">${value}</h1>`;
+                } else if (key.includes('motto')) {
+                    const marginTop = (key === 'motto2' && currentCardapio.config.motto1.show && currentCardapio.params.motto1) ? 'mt-0' : 'mt-2';
+                    headerHTML += `<p class="menu-header-info ${textSizeClass} ${marginTop} w-full ${alignClass}" style="color: ${currentCardapio.companyColors.headerFooterText}; ${formatStyle(data.format)}">${value}</p>`;
+                } else {
+                    let icon = '';
+                    if (key === 'facebook') icon = ICONS.facebook;
+                    if (key === 'instagram') icon = ICONS.instagram;
+                    if (key === 'whatsapp') icon = ICONS.whatsapp;
+
+                    if (icon) {
+                        headerHTML += `<div class="menu-header-info ${textSizeClass} w-full flex items-center gap-2 ${flexAlignClass}" style="color: ${currentCardapio.companyColors.headerFooterText}; ${formatStyle(data.format)}">
+                            <span class="inline-block h-4 w-4 flex-shrink-0 social-icon ${key}">${icon}</span>
+                            <span>${value.replace(/\n/g, '<br>')}</span>
+                        </div>`;
+                    } else {
+                        headerHTML += `<p class="menu-header-info ${textSizeClass} w-full ${alignClass}" style="color: ${currentCardapio.companyColors.headerFooterText}; ${formatStyle(data.format)}">${value.replace(/\n/g, '<br>')}</p>`;
+                    }
+                }
+            }
+        });
+        headerHTML += `</div></div>`;
+        
+        let categoriesHTML = '<div class="pdf-content flex-grow">';
+        (currentCardapio.categories || []).forEach((category) => {
+            const pageBreakStyle = (category.startOnNewPage) ? 'page-break-before: always;' : '';
+            const pageBreakIndicator = (category.startOnNewPage) ? `<div class="no-pdf flex items-center justify-center gap-2 text-xs text-blue-500 border-t-2 border-b-2 border-dashed border-blue-200 bg-blue-50 py-2 my-4 w-full"><svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 21V3m0 18h12m0 0l-4-4m4 4l-4-4M13 3l4 4-4 4M5 21v-4M5 3v4" /></svg><span>INÍCIO DE NOVA PÁGINA</span></div>` : '';
+            const categoryName = currentCardapio.headerOptions.showCodesInMenu && category.code ? `${category.code} - ${category.name}` : category.name;
+            categoriesHTML += pageBreakIndicator;
+            categoriesHTML += `<div class="menu-category-container" style="${pageBreakStyle}"><h2 class="menu-category-title text-3xl mt-6 mb-4 pb-2" style="color: ${currentCardapio.companyColors.category}; border-color: ${currentCardapio.companyColors.lines};"><span style="${formatStyle(category.name_format)}">${categoryName || 'Nova Categoria'}</span></h2><div>`;
+            
+            (category.items || []).forEach(item => {
+                const imagePosition = currentCardapio.style.imagePosition || 'right';
+                let imageHTML = '';
+                const images = [item.photo1, item.photo2, item.photo3].filter(p => p && p.data);
+                if (images.length > 0) {
+                    imageHTML += '<div class="flex flex-col gap-2">';
+                    images.forEach(imgObj => { imageHTML += `<img src="${imgObj.data}" class="${productImageSizeClass} object-cover rounded-md border">`; });
+                    imageHTML += '</div>';
+                }
+                const itemName = currentCardapio.headerOptions.showCodesInMenu && item.code ? `${item.code} - ${item.name}` : item.name;
+                const itemDescription = item.description || '';
+                const textAndVariations = `
+                    <div class="flex-grow">
+                        <div>
+                            <p class="name text-lg" style="color: ${currentCardapio.companyColors.item};"><span style="${formatStyle(item.name_format)}">${itemName || 'Novo Item'}</span></p>
+                            <p class="description" style="color: ${currentCardapio.companyColors.item}; ${formatStyle(item.description_format || {})}">${itemDescription.replace(/\*(.*?)\*/g, '<b>$1</b>').replace(/\/(.*?)\//g, '<i>$1</i>').replace(/_(.*?)_/g, '<u>$1</u>')}</p>
+                        </div>
+                        ${(item.variations && item.variations.length > 0) ? `
+                            <div class="mt-2 space-y-1">
+                                ${item.variations.map(variation => {
+                                    const priceHTML = (variation.price && parseFloat(String(variation.price).replace(',', '.')) > 0) ? `<span class="price text-base" style="color: ${currentCardapio.companyColors.price}; ${formatStyle(variation.price_format || {})}">R$ ${variation.price}</span>` : '';
+                                    const variationName = currentCardapio.headerOptions.showCodesInMenu && variation.code ? `${variation.code} - ${variation.name}` : variation.name;
+                                    const variationNameFormatted = `<span style="color: ${currentCardapio.companyColors.variation}; ${formatStyle(variation.name_format)}">${variationName}</span>`;
+                                    if(variation.name || priceHTML) {
+                                        return `<div class="flex justify-between items-center text-sm"><span>${variationNameFormatted}</span>${priceHTML}</div>`;
+                                    }
+                                    return '';
+                                }).join('')}
+                            </div>
+                        ` : ''}
+                    </div>`;
+                categoriesHTML += `<div class="menu-item" style="page-break-inside: avoid;"><div class="flex gap-4 items-start">
+                    ${(imagePosition === 'left' && imageHTML) ? `<div class="flex-shrink-0 pr-4">${imageHTML}</div>` : ''}
+                    ${textAndVariations}
+                    ${(imagePosition === 'right' && imageHTML) ? `<div class="flex-shrink-0 pl-4">${imageHTML}</div>` : ''}
+                </div></div>`;
+            });
+            categoriesHTML += '</div></div>';
+        });
+        categoriesHTML += '</div>';
+
+        let footerHTML = '<div class="pdf-footer mt-auto pt-4">';
+        
+        const footerGroups = [
+            ['phone', 'whatsapp', 'facebook', 'instagram'],
+            ['email', 'website']
+        ];
+        const groupedKeys = footerGroups.flat();
+        const remainingFooterInfo = footerInfo.filter(([key]) => !groupedKeys.includes(key));
+
+        footerGroups.forEach(group => {
+            const groupItems = group.map(key => {
+                const itemData = footerInfo.find(([k]) => k === key);
+                if (!itemData) return null;
+                const [, data] = itemData;
+                const value = currentCardapio.params[key];
+                if (value) {
+                    const textSizeClass = sizeClass[data.size] || 'text-base';
+                    let icon = '';
+                    if (key === 'facebook') icon = ICONS.facebook;
+                    if (key === 'instagram') icon = ICONS.instagram;
+                    if (key === 'whatsapp') icon = ICONS.whatsapp;
+
+                    if (icon) {
+                        return `<span class="menu-header-info inline-flex items-center gap-1 ${textSizeClass}" style="color: ${currentCardapio.companyColors.headerFooterText}; ${formatStyle(data.format)}">
+                            <span class="inline-block h-4 w-4 flex-shrink-0 social-icon ${key}">${icon}</span>
+                            <span>${value.replace(/\n/g, '<br>')}</span>
+                        </span>`;
+                    } else {
+                        return `<span class="menu-header-info ${textSizeClass}" style="color: ${currentCardapio.companyColors.headerFooterText}; ${formatStyle(data.format)}">${value.replace(/\n/g, '<br>')}</p>`;
+                    }
+                }
+                return null;
+            }).filter(Boolean);
+
+            if (groupItems.length > 0) {
+                footerHTML += `<div class="flex justify-center items-center gap-4 flex-wrap">${groupItems.join('')}</div>`;
+            }
+        });
+
+        remainingFooterInfo.forEach(([key, data]) => {
+            const value = currentCardapio.params[key];
+            if (value) {
+                const alignClass = { left: 'text-left', center: 'text-center', right: 'text-right' }[data.alignment];
+                const textSizeClass = sizeClass[data.size];
+                footerHTML += `<p class="menu-header-info ${textSizeClass} w-full ${alignClass} mt-1" style="color: ${currentCardapio.companyColors.headerFooterText}; ${formatStyle(data.format)}">${value.replace(/\n/g, '<br>')}</p>`;
+            }
+        });
+
+        if (currentCardapio.headerOptions.paginate) {
+             const pageNumAlignClass = { left: 'text-left', center: 'text-center', right: 'text-right' }[currentCardapio.headerOptions.pageNumPos];
+             const pageNumFormatStyle = formatStyle(currentCardapio.headerOptions.pageNumFormat);
+             footerHTML += `<div class="no-pdf w-full mt-4 pt-2 border-t-2" style="border-top-style: ${currentCardapio.style.borderStyle}; border-color: ${currentCardapio.companyColors.lines};">
+                 <div class="mt-2 text-xs menu-header-info w-full ${pageNumAlignClass}" id="pagination-placeholder" style="${pageNumFormatStyle}">A paginação aparecerá aqui</div>
+             </div>`;
+        }
+        footerHTML += '</div>';
+
+        previewContent.innerHTML = headerHTML + categoriesHTML + footerHTML;
+        previewContent.style.transform = `scale(${currentZoom})`;
+        document.getElementById('zoom-percentage').textContent = `${Math.round(currentZoom * 100)}%`;
+    }
+
+    function createCategoryUI(category, catIdx) {
+        const details = document.createElement('details');
+        details.className = 'category-block bg-white rounded-lg shadow-md draggable border-2 border-slate-500 font-sans';
+        details.dataset.catIndex = catIdx;
+        details.draggable = true;
+        category.name_format = category.name_format || { bold: false, italic: false, underline: false };
+        let pageBreakCheckbox = `<label class="flex items-center gap-2 text-sm text-slate-200 font-normal"><input type="checkbox" class="category-page-break-input" ${category.startOnNewPage ? 'checked' : ''}> Iniciar em Nova Página</label>`;
+        details.innerHTML = `
+            <summary class="bg-slate-700 text-white p-3 rounded-t-lg flex flex-col items-start w-full cursor-pointer">
+                <div class="w-full flex justify-between items-center">
+                    <div class="flex items-center gap-3 flex-grow mr-4">
+                        <span class="bg-slate-800 px-3 py-1 rounded text-base whitespace-nowrap">Cat. ${category.code}</span>
+                        <input type="text" class="category-name-input w-full bg-slate-600 p-1 rounded font-bold text-lg focus:outline-none placeholder-slate-400" placeholder="Nome da Categoria" value="${category.name || `Categoria ${category.code}`}">
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button class="duplicate-category-btn p-2 rounded-md bg-blue-600 hover:bg-blue-700 flex-shrink-0" title="Duplicar Categoria"><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg></button>
+                        <button class="remove-category-btn p-2 rounded-md bg-red-600 hover:bg-red-700 flex-shrink-0"><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 2 0 00-1-1h-4a1 2 0 00-1 1v3M4 7h16" /></svg></button>
+                        <svg class="collapse-icon h-7 w-7 text-white" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" /></svg>
+                    </div>
+                </div>
+                <div class="w-full flex justify-between items-center mt-3 pt-2 border-t border-slate-600">
+                    <div class="flex items-center gap-2 text-xs" data-format-target="name_format"><label class="text-slate-200"><input type="checkbox" onchange="applyFormat(this)" data-format="bold" ${category.name_format.bold ? 'checked' : ''}><b>B</b></label><label class="text-slate-200"><input type="checkbox" onchange="applyFormat(this)" data-format="italic" ${category.name_format.italic ? 'checked' : ''}><i>I</i></label><label><input type="checkbox" onchange="applyFormat(this)" data-format="underline" ${category.name_format.underline ? 'checked' : ''}><u>U</u></label></div>
+                    ${pageBreakCheckbox}
+                </div>
+            </summary>
+            <div class="content-wrapper bg-slate-50 border-x border-b border-slate-500 rounded-b-lg p-4 space-y-4">
+                <div class="items-container space-y-3 pt-4 border-t border-slate-400"></div>
+                <button class="add-item-btn mt-2 px-3 py-2 w-auto text-sm font-semibold text-white bg-blue-600 rounded-md hover:bg-blue-700">+ Adicionar Item</button>
+            </div>`;
+        const itemsContainer = details.querySelector('.items-container');
+        (category.items || []).forEach((item, itemIdx) => { itemsContainer.appendChild(createItemUI(item, itemIdx, catIdx)); });
+        return details;
+    }
+    
+    function createItemUI(item, itemIdx, catIdx) {
+        const details = document.createElement('details');
+        details.className = 'item-block draggable bg-slate-300 border-2 border-slate-500 rounded-lg shadow-sm';
+        details.dataset.itemIndex = itemIdx;
+        details.dataset.catIndex = catIdx;
+        details.draggable = true;
+        item.name_format = item.name_format || { bold: false, italic: false, underline: false };
+        item.description_format = item.description_format || { bold: false, italic: false, underline: false };
+        let variationsHTML = '<div class="variations-container space-y-2">';
+        (item.variations || []).forEach((variation, varIdx) => { variationsHTML += createVariationUI(variation, varIdx); });
+        variationsHTML += '</div>';
+        let photoSlotsHTML = '<div class="flex flex-col md:flex-row justify-between gap-2">';
+        for (let i = 1; i <= 3; i++) {
+            const photoData = item[`photo${i}`];
+            const hasPhoto = !!(photoData && photoData.data);
+            photoSlotsHTML += `
+                <div class="flex flex-col items-center gap-1 w-full md:w-1/3">
+                    <label class="w-full text-center text-xs px-3 py-2 bg-slate-600 text-white rounded cursor-pointer hover:bg-slate-700">
+                        Foto ${i}<input type="file" class="item-photo-input hidden" data-photo="${i}" accept="image/*">
+                    </label>
+                    <div class="flex items-center justify-center h-5 min-h-[1.25rem]">
+                        ${hasPhoto ? `
+                            <span class="photo-filename text-xs text-slate-600 truncate" title="${photoData.name || 'Imagem pré-carregada'}">Imagem Carregada</span>
+                            <button class="remove-photo-btn ml-1 p-1 bg-red-600 text-white rounded-full hover:bg-red-700 flex items-center justify-center" data-photo-remove="${i}" title="Remover Foto ${i}">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="pointer-events: none;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12" /></svg>
+                            </button>` : ''}
+                    </div>
+                </div>`;
+        }
+        photoSlotsHTML += '</div>';
+        const photoSectionHTML = `<div class="border-t border-slate-500 pt-3">${photoSlotsHTML}</div>`;
+        details.innerHTML = `
+            <summary class="bg-slate-600 text-white p-2 rounded-t-lg flex flex-col items-start w-full cursor-pointer">
+                <div class="w-full flex justify-between items-center">
+                    <div class="flex items-center gap-2 flex-grow mr-4">
+                        <span class="text-sm bg-slate-700 px-2 py-1 rounded whitespace-nowrap">Item ${item.code}</span>
+                        <input type="text" class="item-input w-full bg-slate-500 p-1 rounded font-semibold focus:outline-none placeholder-slate-400" data-field="name" placeholder="Nome do Item" value="${item.name || `Item ${item.code}`}">
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button class="duplicate-item-btn p-1.5 rounded-md bg-blue-600 hover:bg-blue-700 flex-shrink-0" title="Duplicar Item"><svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg></button>
+                        <button class="remove-item-btn p-1.5 rounded-md bg-red-600 hover:bg-red-700 flex-shrink-0"><svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg></button>
+                        <svg class="collapse-icon h-6 w-6 text-white" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" /></svg>
+                    </div>
+                </div>
+                <div class="w-full flex justify-start items-center mt-2 pt-2 border-t border-slate-500">
+                    <div class="flex items-center gap-2 text-xs text-white" data-format-target="name_format"><label><input type="checkbox" onchange="applyFormat(this)" data-format="bold" ${item.name_format.bold ? 'checked' : ''}><b>B</b></label><label><input type="checkbox" onchange="applyFormat(this)" data-format="italic" ${item.name_format.italic ? 'checked' : ''}><i>I</i></label><label><input type="checkbox" onchange="applyFormat(this)" data-format="underline" ${item.name_format.underline ? 'checked' : ''}><u>U</u></label></div>
+                </div>
+            </summary>
+            <div class="content-wrapper p-3 space-y-4">
+                <div class="space-y-1">
+                    <div class="item-input-desc-container flex items-center gap-2" data-format-target="description_format">
+                        <input type="text" class="item-input w-full p-2 rounded text-sm input-field" data-field="description" placeholder="Descrição Principal" value="${item.description || ''}">
+                        <div class="flex items-center gap-2 text-xs"><label><input type="checkbox" onchange="applyFormat(this)" data-format="bold" ${item.description_format.bold ? 'checked' : ''}><b>B</b></label><label><input type="checkbox" onchange="applyFormat(this)" data-format="italic" ${item.description_format.italic ? 'checked' : ''}><i>I</i></label><label><input type="checkbox" onchange="applyFormat(this)" data-format="underline" ${item.description_format.underline ? 'checked' : ''}><u>U</u></label></div>
+                    </div>
+                </div>
+                ${photoSectionHTML}
+                <div class="variations-block pt-3 border-t border-slate-500">
+                    <h4 class="text-sm font-semibold text-slate-700 mb-2">Variações e Preços</h4>
+                    ${variationsHTML}
+                    <button class="add-variation-btn mt-2 px-3 py-1 w-auto bg-slate-600 text-white rounded-md hover:bg-slate-700 text-xs">+ Variação</button>
+                </div>
+            </div>`;
+        return details;
+    }
+
+    function createVariationUI(variation, varIdx) {
+        variation.name_format = variation.name_format || { bold: false, italic: false, underline: false };
+        variation.price_format = variation.price_format || { bold: false, italic: false, underline: false };
+        return `
+        <div class="variation-row flex items-start gap-2 p-2 rounded border border-slate-500 bg-white" data-var-index="${varIdx}">
+            <span class="font-sans text-xs bg-slate-500 text-white px-1.5 py-1 rounded mt-1">${variation.code}</span>
+            <div class="flex-grow space-y-1" data-format-target="name_format">
+                <input type="text" class="variation-input w-full p-1 rounded text-sm input-field" data-field="name" placeholder="Nome da Variação (Ex: Média)" value="${variation.name || ''}">
+                <div class="flex items-center gap-2 text-xs"><label><input type="checkbox" onchange="applyFormat(this)" data-format="bold" ${variation.name_format.bold ? 'checked' : ''}><b>B</b></label><label><input type="checkbox" onchange="applyFormat(this)" data-format="italic" ${variation.name_format.italic ? 'checked' : ''}><i>I</i></label><label><input type="checkbox" onchange="applyFormat(this)" data-format="underline" ${variation.name_format.underline ? 'checked' : ''}><u>U</u></label></div>
+            </div>
+            <div class="flex-grow space-y-1" data-format-target="price_format">
+                <input type="text" class="variation-input w-full p-1 rounded text-sm input-field" data-field="price" placeholder="Preço (Ex: 25,00)" value="${variation.price || ''}">
+                <div class="flex items-center gap-2 text-xs"><label><input type="checkbox" onchange="applyFormat(this)" data-format="bold" ${variation.price_format.bold ? 'checked' : ''}><b>B</b></label><label><input type="checkbox" onchange="applyFormat(this)" data-format="italic" ${variation.price_format.italic ? 'checked' : ''}><i>I</i></label><label><input type="checkbox" onchange="applyFormat(this)" data-format="underline" ${variation.price_format.underline ? 'checked' : ''}><u>U</u></label></div>
+            </div>
+            <button class="duplicate-variation-btn p-1.5 rounded-md bg-blue-600 hover:bg-blue-700 flex-shrink-0 mt-1" title="Duplicar Variação"><svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg></button>
+            <button class="remove-variation-btn p-1.5 rounded-md bg-red-600 hover:bg-red-700 flex-shrink-0 mt-1"><svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12" /></svg></button>
+        </div>`;
+    }
+
+    // --- FUNÇÕES DE LÓGICA E DADOS ---
+    function recalculateAllCodes() {
+        if (!currentCardapio) return;
+        currentCardapio.categories.forEach((category, catIdx) => {
+            const catCode = String(catIdx + 1).padStart(2, '0');
+            category.code = catCode;
+            (category.items || []).forEach((item, itemIdx) => {
+                const itemCode = catCode + String(itemIdx + 1).padStart(2, '0');
+                item.code = itemCode;
+                (item.variations || []).forEach((variation, varIdx) => {
+                    const varCode = itemCode + String(varIdx + 1).padStart(2, '0');
+                    variation.code = varCode;
+                });
+            });
+        });
+    }
+
+    function getOpenStates() {
+        const states = {};
+        if (!document.getElementById('editor')) return states;
+        const openDetails = document.querySelectorAll('#editor details[open]');
+        openDetails.forEach(detail => {
+            const summaryEl = detail.querySelector('summary');
+            if (!summaryEl) return;
+
+            const catIndex = detail.dataset.catIndex;
+            const itemIndex = detail.dataset.itemIndex;
+            const summaryText = summaryEl.textContent.trim();
+
+            if (catIndex !== undefined && itemIndex !== undefined) {
+                states[`item-${catIndex}-${itemIndex}`] = true;
+            } else if (catIndex !== undefined) {
+                states[`cat-${catIndex}`] = true;
+            } else if (summaryText) {
+                states[summaryText] = true;
+            }
+        });
+        return states;
+    }
+
+    function applyOpenStates(states, hint = null) {
+        if (!states) return;
+        const allDetails = document.querySelectorAll('#editor details');
+        
+        allDetails.forEach(detail => {
+            const summaryEl = detail.querySelector('summary');
+            if (!summaryEl) return;
+
+            const catIndex = detail.dataset.catIndex;
+            const itemIndex = detail.dataset.itemIndex;
+            const summaryText = summaryEl.textContent.trim();
+
+            let key;
+            if (catIndex !== undefined && itemIndex !== undefined) {
+                key = `item-${catIndex}-${itemIndex}`;
+            } else if (catIndex !== undefined) {
+                key = `cat-${catIndex}`;
+            } else if (summaryText) {
+                key = summaryText;
+            }
+
+            if (key && states[key]) {
+                detail.open = true;
+            }
+        });
+
+        if (hint) {
+            let newElement;
+            if (hint === 'new-cat') {
+                const index = currentCardapio.categories.length - 1;
+                newElement = document.querySelector(`#editor .category-block[data-cat-index="${index}"]`);
+            } else if (hint.startsWith('dup-cat-')) {
+                const index = hint.split('-')[2];
+                newElement = document.querySelector(`#editor .category-block[data-cat-index="${index}"]`);
+            } else if (hint.startsWith('new-item-')) {
+                const catIndex = hint.split('-')[2];
+                const itemIndex = currentCardapio.categories[catIndex].items.length - 1;
+                newElement = document.querySelector(`#editor .item-block[data-cat-index="${catIndex}"][data-item-index="${itemIndex}"]`);
+            } else if (hint.startsWith('dup-item-')) {
+                const [, , catIndex, itemIndex] = hint.split('-');
+                newElement = document.querySelector(`#editor .item-block[data-cat-index="${catIndex}"][data-item-index="${itemIndex}"]`);
+            }
+            if (newElement) newElement.open = true;
+        }
+    }
+
+    // --- EVENT LISTENERS ---
+    let draggedElement = null;
+    document.getElementById('editor').addEventListener('dragstart', (e) => { if (e.target.classList.contains('draggable')) { draggedElement = e.target; setTimeout(() => e.target.classList.add('dragging'), 0); } });
+    document.getElementById('editor').addEventListener('dragend', (e) => { if (draggedElement) { draggedElement.classList.remove('dragging'); draggedElement = null; } });
+    document.getElementById('editor').addEventListener('dragover', (e) => { e.preventDefault(); const container = e.target.closest('#categories-container, .items-container'); if (!container || !draggedElement) return; const afterElement = getDragAfterElement(container, e.clientY); if (container.contains(draggedElement)) { if (afterElement == null) { container.appendChild(draggedElement); } else { container.insertBefore(draggedElement, afterElement); } } });
+    document.getElementById('editor').addEventListener('drop', (e) => { e.preventDefault(); if(!draggedElement || !currentCardapio) return; isDirty = true; const targetContainer = draggedElement.parentElement; const newOrderIndices = Array.from(targetContainer.children).filter(child => child.classList.contains('draggable')).map(child => parseInt(child.dataset.catIndex || child.dataset.itemIndex)); if (targetContainer.id === 'categories-container') { const oldCategories = [...currentCardapio.categories]; currentCardapio.categories = newOrderIndices.map(i => oldCategories[i]); } else { const catIdx = parseInt(targetContainer.closest('[data-cat-index]').dataset.catIndex); const oldItems = [...currentCardapio.categories[catIdx].items]; currentCardapio.categories[catIdx].items = newOrderIndices.map(i => oldItems[i]); } recalculateAllCodes(); renderAll(); });
+    function getDragAfterElement(container, y) { const draggableElements = [...container.querySelectorAll('.draggable:not(.dragging)')]; return draggableElements.reduce((closest, child) => { const box = child.getBoundingClientRect(); const offset = y - box.top - box.height / 2; if (offset < 0 && offset > closest.offset) { return { offset: offset, element: child }; } else { return closest; } }, { offset: Number.NEGATIVE_INFINITY }).element; }
+
+    document.getElementById('editor').addEventListener('input', (e) => {
+        if (!currentCardapio) return;
+        isDirty = true;
+        const target = e.target;
+        const fieldId = target.dataset.fieldId;
+        if (target.closest('[data-section="params"]')) {
+            if (fieldId) { currentCardapio.params[fieldId] = target.value; }
+        }
+        const catDiv = target.closest('[data-cat-index]');
+        if (catDiv) { 
+            const catIdx = catDiv.dataset.catIndex;
+            const category = currentCardapio.categories[catIdx];
+            if (target.classList.contains('category-name-input')) { category.name = target.value; }
+            const itemDiv = target.closest('[data-item-index]');
+            if(itemDiv) {
+                const itemIdx = itemDiv.dataset.itemIndex;
+                const item = category.items[itemIdx];
+                if (target.classList.contains('item-input')) { item[target.dataset.field] = target.value; }
+                const variationRow = target.closest('.variation-row');
+                 if (variationRow) {
+                      const varIdx = variationRow.dataset.varIndex;
+                      const variation = item.variations[varIdx];
+                      if (target.classList.contains('variation-input')) { variation[target.dataset.field] = target.value; }
+                 }
+            }
+        }
+        renderPreview();
+    });
+    
+    document.getElementById('editor').addEventListener('change', async (e) => {
+        if (!currentCardapio) return;
+        isDirty = true;
+        const target = e.target;
+        const fieldId = target.dataset.fieldId;
+        const config = target.dataset.config;
+        if (target.id === 'param-logo-input' && target.closest('[data-section="params"]')) {
+            const file = target.files[0];
+            const filenameSpan = document.getElementById('logo-filename');
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (event) => { 
+                    currentCardapio.params.logo = event.target.result;
+                    if(filenameSpan) filenameSpan.textContent = file.name;
+                    renderPreview(); 
+                };
+                reader.readAsDataURL(file);
+            }
+            return;
+        }
+        if (target.closest('[data-section="config"]')) {
+            if (fieldId) {
+                if (config && config.includes('.')) {
+                    const [prop, subprop] = config.split('.');
+                    if (currentCardapio.config[fieldId] && currentCardapio.config[fieldId].format) {
+                        currentCardapio.config[fieldId].format[subprop] = target.checked;
+                    }
+                } else if(config) {
+                    currentCardapio.config[fieldId][config] = target.type === 'checkbox' ? target.checked : target.value;
+                }
+            } else if (target.dataset.field) {
+                 if (target.type === 'checkbox') {
+                      currentCardapio.headerOptions[target.dataset.field] = target.checked;
+                 } else {
+                      currentCardapio.headerOptions[target.dataset.field] = target.value;
+                 }
+            }
+        }
+        if (target.dataset.field === 'fontTitle' || target.dataset.field === 'fontBody') { currentCardapio.style[target.dataset.field] = target.value; }
+        if (target.dataset.field === 'productImageSize' || target.dataset.field === 'borderStyle' || target.dataset.field === 'imagePosition') { currentCardapio.style[target.dataset.field] = target.value; }
+        
+        if (target.dataset.field === 'showCodesInMenu') { 
+            currentCardapio.headerOptions.showCodesInMenu = target.value === 'true';
+        }
+
+        if (target.dataset.field === 'paginate' || target.dataset.field === 'topPhoneShow') {
+            const openStates = getOpenStates();
+            renderAll();
+            applyOpenStates(openStates);
+            return;
+        }
+        if (target.closest('#color-options-grid')) {
+            if (target.type === 'color' && target.closest('.color-input-wrapper')) {
+                const swatch = target.previousElementSibling;
+                if (swatch) {
+                    swatch.style.backgroundColor = target.value;
+                }
+            }
+            if (target.id === 'transparent-background-check') {
+                currentCardapio.companyColors.isBackgroundTransparent = target.checked;
+            } else {
+                currentCardapio.companyColors[target.dataset.field] = target.value;
+            }
+        }
+        const catDiv = target.closest('[data-cat-index]');
+        if (catDiv) {
+            const catIdx = parseInt(catDiv.dataset.catIndex);
+            if (target.classList.contains('category-page-break-input')) { currentCardapio.categories[catIdx].startOnNewPage = target.checked; }
+            const itemDiv = target.closest('[data-item-index]');
+            if (itemDiv) {
+                if (target.classList.contains('item-photo-input')) {
+                    const file = target.files[0];
+                    if (!file) return;
+                    const photoNum = target.dataset.photo;
+                    const reader = new FileReader();
+                    reader.onload = (event) => {
+                        const itemIdx = parseInt(itemDiv.dataset.itemIndex);
+                        const openStates = getOpenStates();
+                        currentCardapio.categories[catIdx].items[itemIdx][`photo${photoNum}`] = { data: event.target.result, name: file.name };
+                        renderAll();
+                        applyOpenStates(openStates);
+                    };
+                    reader.readAsDataURL(file);
+                    return; 
+                }
+            }
+        }
+        const formatDiv = target.closest('[data-format-target]');
+        if (formatDiv) {
+            const formatField = formatDiv.dataset.formatTarget;
+            const formatType = target.dataset.format;
+            const variationRow = target.closest('.variation-row');
+            let targetObject = null;
+            if (variationRow) {
+                const catIdx = parseInt(itemBlock.dataset.catIndex);
+                const itemIdx = parseInt(itemBlock.dataset.itemIndex);
+                const varIdx = parseInt(variationRow.dataset.varIndex);
+                targetObject = currentCardapio.categories[catIdx].items[itemIdx].variations[varIdx];
+            } else if (itemBlock) {
+                const catIdx = parseInt(itemBlock.dataset.catIndex);
+                const itemIdx = parseInt(itemBlock.dataset.itemIndex);
+                targetObject = currentCardapio.categories[catIdx].items[itemIdx];
+            } else if (categoryBlock) {
+                const catIdx = parseInt(categoryBlock.dataset.catIndex);
+                targetObject = currentCardapio.categories[catIdx];
+            } else {
+                targetObject = (formatField === 'topPhoneFormat' || formatField === 'pageNumFormat') ? currentCardapio.headerOptions : currentCardapio.config[formatField];
+            }
+            if (targetObject) {
+                let formatObjectKey = formatField.includes('Format') ? formatField : formatField.includes('_format') ? formatField : 'format';
+                if (!targetObject[formatObjectKey]) { targetObject[formatObjectKey] = { bold: false, italic: false, underline: false }; }
+                targetObject[formatObjectKey][formatType] = target.checked;
+                isDirty = true;
+                renderPreview();
+            }
+        } else {
+            renderPreview();
+        }
+    });
+
+    document.getElementById('editor').addEventListener('click', (e) => {
+        if (!currentCardapio) return;
+        if (e.target.closest('#add-category-btn')) { 
+            const openStates = getOpenStates();
+            isDirty = true; 
+            const nextCode = String(currentCardapio.categories.length + 1).padStart(2, '0');
+            currentCardapio.categories.push({
+                name: `Categoria ${nextCode}`, items: [], startOnNewPage: false,
+                name_format: {bold: false, italic: false, underline: false}
+            });
+            recalculateAllCodes();
+            renderAll();
+            applyOpenStates(openStates, 'new-cat');
+            return; 
+        }
+        const catDiv = e.target.closest('[data-cat-index]');
+        if (catDiv) {
+            const catIdx = parseInt(catDiv.dataset.catIndex);
+            if (e.target.closest('.duplicate-category-btn')) {
+                const openStates = getOpenStates();
+                isDirty = true;
+                const categoryToDuplicate = currentCardapio.categories[catIdx];
+                const newCategory = JSON.parse(JSON.stringify(categoryToDuplicate));
+                currentCardapio.categories.splice(catIdx + 1, 0, newCategory);
+                recalculateAllCodes();
+                renderAll();
+                applyOpenStates(openStates, `dup-cat-${catIdx + 1}`);
+                return;
+            }
+            if (e.target.closest('.remove-category-btn')) { 
+                const catName = currentCardapio.categories[catIdx].name || "sem nome";
+                showModal('Confirmar Remoção', `<p>Tem certeza que deseja remover a categoria "<strong>${catName}</strong>" e todos os seus itens?</p>`, () => {
+                    const openStates = getOpenStates();
+                    isDirty = true; 
+                    currentCardapio.categories.splice(catIdx, 1); 
+                    recalculateAllCodes(); 
+                    renderAll();
+                    applyOpenStates(openStates);
+                });
+                return;
+            }
+            if (e.target.closest('.add-item-btn')) {
+                const openStates = getOpenStates();
+                isDirty = true;
+                const category = currentCardapio.categories[catIdx];
+                if (!category.items) { category.items = []; }
+                const newItemCode = category.code + String(category.items.length + 1).padStart(2, '0');
+                category.items.push({
+                    name: `Item ${newItemCode}`, name_format: {bold: false, italic: false, underline: false},
+                    description: '', description_format: {bold: false, italic: false, underline: false},
+                    variations: [{ name: '', name_format: {bold: false, italic: false, underline: false}, price: '', price_format: {bold: false, italic: false, underline: false}}]
+                });
+                recalculateAllCodes();
+                renderAll();
+                applyOpenStates(openStates, `new-item-${catIdx}`);
+                return;
+            }
+            const itemDiv = e.target.closest('[data-item-index]');
+            if (itemDiv) {
+                const itemIdx = parseInt(itemDiv.dataset.itemIndex);
+                const item = currentCardapio.categories[catIdx].items[itemIdx];
+                if (e.target.closest('.duplicate-item-btn')) {
+                    const openStates = getOpenStates();
+                    isDirty = true;
+                    currentCardapio.categories[catIdx].items.splice(itemIdx + 1, 0, JSON.parse(JSON.stringify(item)));
+                    recalculateAllCodes();
+                    renderAll();
+                    applyOpenStates(openStates, `dup-item-${catIdx}-${itemIdx + 1}`);
+                    return;
+                }
+                if (e.target.closest('.remove-photo-btn')) {
+                    const openStates = getOpenStates();
+                    const photoNumToRemove = e.target.closest('.remove-photo-btn').dataset.photoRemove;
+                    item[`photo${photoNumToRemove}`] = null;
+                    let remainingPhotos = [];
+                    for (let i = 1; i <= 3; i++) { if (item[`photo${i}`]) { remainingPhotos.push(item[`photo${i}`]); } }
+                    item.photo1 = null; item.photo2 = null; item.photo3 = null;
+                    remainingPhotos.forEach((photo, index) => { item[`photo${index + 1}`] = photo; });
+                    isDirty = true; 
+                    renderAll(); 
+                    applyOpenStates(openStates);
+                    return;
+                }
+                if (e.target.closest('.remove-item-btn')) { 
+                    showModal('Confirmar Remoção', `<p>Tem certeza que deseja remover o item "<strong>${item.name || "sem nome"}</strong>"?</p>`, () => {
+                        const openStates = getOpenStates();
+                        isDirty = true; 
+                        currentCardapio.categories[catIdx].items.splice(itemIdx, 1); 
+                        recalculateAllCodes(); 
+                        renderAll();
+                        applyOpenStates(openStates);
+                    });
+                    return; 
+                }
+                if (e.target.closest('.add-variation-btn')) { 
+                    const openStates = getOpenStates();
+                    isDirty = true; 
+                    item.variations.push({ name: '', name_format: {bold: false, italic: false, underline: false}, price: '', price_format: {bold: false, italic: false, underline: false}});
+                    recalculateAllCodes();
+                    renderAll();
+                    applyOpenStates(openStates);
+                    return; 
+                }
+                const variationRow = e.target.closest('.variation-row');
+                if (variationRow) {
+                    const varIdx = parseInt(variationRow.dataset.varIndex);
+                    if (e.target.closest('.duplicate-variation-btn')) {
+                        const openStates = getOpenStates();
+                        isDirty = true;
+                        item.variations.splice(varIdx + 1, 0, JSON.parse(JSON.stringify(item.variations[varIdx])));
+                        recalculateAllCodes();
+                        renderAll();
+                        applyOpenStates(openStates);
+                        return;
+                    }
+                    if (e.target.closest('.remove-variation-btn')) {
+                        if (item.variations.length > 1) {
+                            showModal('Confirmar Remoção', `<p>Tem certeza que deseja remover a variação "<strong>${item.variations[varIdx].name || "sem nome"}</strong>"?</p>`, () => {
+                                const openStates = getOpenStates();
+                                isDirty = true; 
+                                item.variations.splice(varIdx, 1); 
+                                recalculateAllCodes(); 
+                                renderAll();
+                                applyOpenStates(openStates);
+                            });
+                        } else {
+                            showModal('Aviso', 'Um item deve ter pelo menos uma variação de preço.');
+                        }
+                        return;
+                    }
+                }
+            }
+        }
+    });
+    
+    // --- LÓGICA DO FLUXO DE ARQUIVOS ---
+    function createNew() { currentCardapio = createNewCardapioData(); currentFileHandle = null; currentFileName = null; isDirty = false; renderAll(); }
+    document.getElementById('new-cardapio-btn').addEventListener('click', () => {
+        if(isDirty){ showModalWithThreeButtons('Alterações não salvas', '<p>Deseja criar um novo cardápio?</p>', 'Salvar Antes', async () => { await saveCardapio(); if (!isDirty) { createNew(); } }, 'Não Salvar', () => createNew());
+        } else { createNew(); }
+    });
+    async function openCardapio() {
+        if (isDirty) { showModalWithThreeButtons('Alterações não salvas', '<p>Deseja salvar antes de abrir um novo arquivo?</p>', 'Salvar e Abrir', async () => { await saveCardapio(); if (!isDirty) { proceedToOpen(); } }, 'Não Salvar e Abrir', () => proceedToOpen());
+        } else { proceedToOpen(); }
+    }
+    async function proceedToOpen() {
+        if (window.showOpenFilePicker) {
+            try {
+                const [handle] = await window.showOpenFilePicker({ types: [{description: 'JSON Files', accept: {'application/json': ['.json']}}]});
+                const file = await handle.getFile();
+                const contents = await file.text();
+                loadCardapioData(contents, handle, file.name);
+            } catch (err) { if (err.name !== 'AbortError') { console.error(err.name, err.message); showModal('Erro', `<p>Não foi possível abrir o arquivo: ${err.message}</p>`); }}
+        } else {
+            document.getElementById('load-data-input').click();
+        }
+    }
+    document.getElementById('open-cardapio-btn').addEventListener('click', openCardapio);
+    document.getElementById('load-data-input').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = (event) => { loadCardapioData(event.target.result, null, file.name); };
+            reader.readAsText(file);
+            e.target.value = '';
+        }
+    });
+    function loadCardapioData(jsonString, fileHandle, fileName) {
+        try {
+            let loadedData = JSON.parse(jsonString);
+            if (typeof loadedData.id !== 'undefined' && Array.isArray(loadedData.categories)) {
+                currentCardapio = loadedData; recalculateAllCodes(); currentFileHandle = fileHandle;
+                currentFileName = fileName; isDirty = false; renderAll();
+            } else { throw new Error("O arquivo JSON não parece ser um cardápio válido."); }
+        } catch (error) { showModal('Erro ao Carregar', `<p>Erro ao processar o arquivo: ${error.message}</p>`); }
+    }
+    const getJSONString = () => { if (!currentCardapio) return null; return JSON.stringify(currentCardapio, null, 2); }
+    async function saveCardapio() {
+        if (!currentCardapio) { showModal('Aviso', 'Nenhum cardápio aberto para salvar.'); return; }
+        if (currentFileHandle) {
+             try {
+                const writable = await currentFileHandle.createWritable();
+                await writable.write(getJSONString()); await writable.close();
+                isDirty = false; updateHeaderFileName(); showModal('Sucesso', '<p>Arquivo salvo com sucesso!</p>');
+            } catch (err) { console.error(err.name, err.message); showModal('Erro', `<p>Não foi possível salvar o arquivo: ${err.message}</p>`); }
+        } else { await saveAsCardapio(); }
+    }
+    async function saveAsCardapio() {
+        if (!currentCardapio) { showModal('Aviso', 'Nenhum cardápio aberto para salvar.'); return; }
+        try {
+            const handle = await window.showSaveFilePicker({ suggestedName: currentFileName || 'cardapio.json', types: [{description: 'JSON Files', accept: {'application/json': ['.json']}}] });
+            currentFileHandle = handle; currentFileName = handle.name;
+            await saveCardapio();
+        } catch (err) { if (err.name !== 'AbortError') console.error(err.name, err.message); }
+    }
+    document.getElementById('save-cardapio-btn').addEventListener('click', saveCardapio);
+    document.getElementById('save-as-cardapio-btn').addEventListener('click', saveAsCardapio);
+    function closeCardapioAction() { currentCardapio = null; currentFileHandle = null; currentFileName = null; isDirty = false; renderAll(); }
+    document.getElementById('close-cardapio-btn').addEventListener('click', () => {
+        if (!currentCardapio) { showModal('Aviso', 'Nenhum cardápio está aberto.'); return; }
+        if (isDirty) { showModalWithThreeButtons('Alterações não salvas', '<p>Salvar alterações antes de fechar?</p>', 'Salvar e Fechar', async () => { await saveCardapio(); if (!isDirty) { closeCardapioAction(); } }, 'Fechar sem Salvar', () => closeCardapioAction());
+        } else {
+            showModal('Confirmar', '<p>Deseja realmente fechar o cardápio?</p>', () => closeCardapioAction());
+        }
+    });
+    document.getElementById('delete-cardapio-btn').addEventListener('click', () => { showModal('Aviso', '<p>A função de deletar o arquivo do dispositivo ainda não foi implementada. Use a função "Fechar Cardápio" para removê-lo da sessão atual.</p>'); });
+    document.getElementById('exit-btn').addEventListener('click', () => {
+        const exitAction = () => {
+            showModal('Saindo...', '<p>Obrigado por usar o QuickMenu Pro!</p>');
+            setTimeout(() => window.close(), 1000);
+        };
+        if (isDirty) {
+            showModalWithThreeButtons('Alterações não salvas', '<p>Deseja salvar as alterações antes de sair?</p>', 'Salvar e Sair', async () => {
+                await saveCardapio();
+                if (!isDirty) { exitAction(); }
+            }, 'Sair sem Salvar', exitAction);
+        } else {
+            exitAction();
+        }
+    });
+
+    // --- LÓGICA DE EXPORTAÇÃO ---
+    (function() {
+        let exportSettings = { filename: 'cardapio' };
+        
+        const dpi = 96;
+        const px = (mm) => (mm / 25.4) * dpi;
+        const PAGE_W = px(210), PAGE_H = px(297);
+
+        document.getElementById('export-btn').addEventListener('click', () => {
+            if (!currentCardapio) {
+                showModal('Aviso', 'Nenhum cardápio aberto para exportar.');
+                return;
+            }
+			
+			// --- BIFURCAÇÃO DA LÓGICA DE EXPORTAÇÃO ---
+			// Analisa o tipo de dispositivo e escolhe o caminho correto.
+			if (isMobileDevice()) {
+				// Caminho novo e exclusivo para dispositivos móveis.
+				handleMobileExport();
+			} else {
+				// Caminho original, inalterado, para desktop.
+				showExportPreview();
+			}
+        });
+        
+        async function showExportPreview() {
+            const previewModal = document.getElementById('export-preview-modal-overlay');
+            const content = document.getElementById('export-preview-modal-content');
+            
+            content.innerHTML = '<div class="flex justify-center items-center p-8"><div class="loader"></div><p class="ml-4">Construindo pré-visualização...</p></div>';
+            previewModal.classList.remove('hidden');
+            previewModal.classList.add('flex');
+
+            setTimeout(async () => {
+                try {
+                    const pages = await generateExportPages();
+                    content.innerHTML = '';
+                    pages.forEach(p => content.appendChild(p));
+
+                    const scale = Math.min(1, (content.clientWidth) / (pages[0]?.offsetWidth || PAGE_W));
+                    pages.forEach(p => { p.style.transform = `scale(${scale})`; });
+
+                    document.getElementById('export-preview-print-btn').onclick = () => executeExport('print');
+
+                } catch (error) {
+                    console.error("Erro ao gerar pré-visualização:", error);
+                    content.innerHTML = `<p class="text-red-500 p-8">Ocorreu um erro ao gerar a pré-visualização.<br><small>${error.message}</small></p>`;
+                }
+            }, 50);
+
+            document.getElementById('close-export-preview-btn').onclick = () => previewModal.classList.add('hidden');
+        }
+        
+        async function generateExportPages() {
+            const MARGIN_T = px(19.05), MARGIN_B = px(5), MARGIN_X = px(12.7);
+            const MARGIN_T_SUBSEQUENT = px(5);
+            const CONTENT_W = PAGE_W - (MARGIN_X * 2);
+
+            const measureContainer = document.createElement('div');
+            measureContainer.style.cssText = `position: absolute; visibility: hidden; left: -9999px; top: 0; width: ${CONTENT_W}px;`;
+            document.body.appendChild(measureContainer);
+
+            const getElemHeight = (elem) => {
+                if (!elem) return 0;
+                measureContainer.innerHTML = '';
+                measureContainer.appendChild(elem.cloneNode(true));
+                return measureContainer.offsetHeight;
+            };
+
+            const headerHTML = document.querySelector('.menu-preview .pdf-header')?.outerHTML || '';
+            const footerHTML = document.querySelector('.menu-preview .pdf-footer')?.outerHTML || '';
+            const headerElem = document.createElement('div'); headerElem.innerHTML = headerHTML;
+            const footerElem = document.createElement('div'); footerElem.innerHTML = footerHTML;
+            
+            const headerHeight = getElemHeight(headerElem.firstChild);
+            const footerHeight = getElemHeight(footerElem.firstChild);
+
+            const CONTENT_H_FIRST = PAGE_H - MARGIN_T - MARGIN_B - footerHeight;
+            const CONTENT_H_SUBSEQUENT = PAGE_H - MARGIN_T_SUBSEQUENT - MARGIN_B - footerHeight;
+
+            const pages = [];
+            let currentPageContent, currentHeight;
+
+            const startNewPage = (isFirstPage = false) => {
+                currentPageContent = document.createElement('div');
+                currentHeight = 0;
+                if (isFirstPage && headerHTML) {
+                    currentPageContent.innerHTML = headerHTML;
+                    currentHeight += headerHeight;
+                }
+            };
+            
+            const finalizePage = () => {
+                if (!currentPageContent || currentPageContent.childElementCount === 0) return;
+
+                const pageContainer = document.createElement('div');
+                pageContainer.className = 'export-page';
+                pageContainer.style.cssText = `width: ${PAGE_W}px; height: ${PAGE_H}px; background-color: ${currentCardapio.companyColors.isBackgroundTransparent ? 'transparent' : currentCardapio.companyColors.background}; overflow: hidden; position: relative;`;
+
+                const contentHolder = document.createElement('div');
+                const topPadding = (pages.length === 0) ? MARGIN_T : MARGIN_T_SUBSEQUENT;
+                contentHolder.style.cssText = `padding: ${topPadding}px ${MARGIN_X}px 0;`;
+                contentHolder.append(...currentPageContent.childNodes);
+                pageContainer.appendChild(contentHolder);
+
+                const finalFooter = document.createElement('div');
+                finalFooter.innerHTML = footerHTML;
+                
+                if (finalFooter.firstChild) {
+                    finalFooter.firstChild.style.cssText = `position: absolute; bottom: ${MARGIN_B}px; left: ${MARGIN_X}px; right: ${MARGIN_X}px;`;
+                    pageContainer.appendChild(finalFooter.firstChild);
+                }
+                
+                pages.push(pageContainer);
+            };
+
+            startNewPage(true);
+            const livePreview = document.getElementById('menu-preview');
+            const categories = Array.from(livePreview.querySelectorAll('.menu-category-container'));
+
+            for (let c_idx = 0; c_idx < categories.length; c_idx++) {
+                const categoryData = currentCardapio.categories[c_idx];
+                const categoryElem = categories[c_idx];
+                
+                if (c_idx > 0 && categoryData.startOnNewPage) {
+                    finalizePage();
+                    startNewPage();
+                }
+
+                const catTitleElem = categoryElem.querySelector('.menu-category-title');
+                const catTitleHeight = getElemHeight(catTitleElem);
+                
+                const firstItemElem = categoryElem.querySelector('.menu-item');
+                const firstItemHeight = firstItemElem ? getElemHeight(firstItemElem) : 0;
+                
+                const effectiveContentH = (pages.length === 0) ? CONTENT_H_FIRST : CONTENT_H_SUBSEQUENT;
+
+                if ((currentHeight + catTitleHeight + firstItemHeight) > effectiveContentH && currentHeight > (pages.length === 0 ? headerHeight : 0)) {
+                    finalizePage();
+                    startNewPage();
+                }
+                currentPageContent.appendChild(catTitleElem.cloneNode(true));
+                currentHeight += catTitleHeight;
+
+                const items = Array.from(categoryElem.querySelectorAll('.menu-item'));
+                for (let i_idx = 0; i_idx < items.length; i_idx++) {
+                    const itemElem = items[i_idx];
+                    const itemHeight = getElemHeight(itemElem);
+
+                    const effectiveContentHForItems = (pages.length === 0) ? CONTENT_H_FIRST : CONTENT_H_SUBSEQUENT;
+                    
+                    if ((currentHeight + itemHeight) > effectiveContentHForItems && currentHeight > (pages.length === 0 ? headerHeight : 0)) {
+                        finalizePage();
+                        startNewPage();
+                        
+                        const repeatedCatTitle = catTitleElem.cloneNode(true);
+                        currentPageContent.appendChild(repeatedCatTitle);
+                        currentHeight += getElemHeight(repeatedCatTitle);
+                    }
+                    
+                    currentPageContent.appendChild(itemElem.cloneNode(true));
+                    currentHeight += itemHeight;
+                }
+            }
+
+            finalizePage();
+
+            if (currentCardapio.headerOptions.paginate) {
+                pages.forEach((page, index) => {
+                    const pageNumElem = page.querySelector('#pagination-placeholder');
+                    if (pageNumElem) {
+                        pageNumElem.textContent = `${index + 1}`;
+                    }
+                });
+            }
+
+            document.body.removeChild(measureContainer);
+            return pages;
+        }
+
+        async function executeExport(format) {
+            const contentToProcess = document.getElementById('export-preview-modal-content');
+            const originalClassName = contentToProcess.className;
+
+            try {
+                contentToProcess.classList.remove('p-6');
+                
+                if (format === 'print') {
+                    const originalTitle = document.title;
+                    const now = new Date();
+                    const timestamp = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}_${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}${String(now.getSeconds()).padStart(2, '0')}`;
+                    const baseName = (currentCardapio?.params?.tradingName || 'cardapio').replace(/[\s/\\?%*:|"<>]/g, '_');
+                    document.title = `${baseName}_${timestamp}`;
+
+                    const printContainer = document.createElement('div');
+                    printContainer.className = 'print-container';
+                    printContainer.innerHTML = contentToProcess.innerHTML;
+                    document.body.appendChild(printContainer);
+
+                    window.addEventListener('afterprint', () => {
+                        document.title = originalTitle;
+                        if (document.body.contains(printContainer)) {
+                            document.body.removeChild(printContainer);
+                        }
+                    }, { once: true });
+
+                    window.print();
+                }
+            } catch (error) {
+                console.error("Erro detalhado na exportação:", error);
+                showModal("Erro na Exportação", `Ocorreu um erro na exportação.<br><br><small class="text-slate-500">Detalhe: ${error.message}</small>`);
+            } finally {
+                contentToProcess.className = originalClassName;
+            }
+        }
+		
+		
+		
+			// ========================================================================
+		// --- INÍCIO: ROTINA DEFINITIVA PARA EXPORTAÇÃO EM DISPOSITIVOS MÓVEIS ---
+		// ========================================================================
+		// ATENÇÃO: Todo o código neste bloco é NOVO e EXCLUSIVO para a exportação
+		// em dispositivos móveis. Ele não interfere e não utiliza as funções
+		// de exportação de desktop.
+
+		/**
+		 * UTIlITÁRIO PARA MEDIR ALTURA DE ELEMENTOS
+		 * Clona um elemento para um container de medição fora da tela para obter sua altura real.
+		 * @param {HTMLElement} elem - O elemento a ser medido.
+		 * @param {HTMLElement} measureContainer - O div usado para a medição.
+		 * @returns {number} A altura do elemento em pixels.
+		 */
+		function cloneAndGetElemHeight(elem, measureContainer) {
+			if (!elem) return 0;
+			measureContainer.innerHTML = '';
+			const clone = elem.cloneNode(true);
+			// Garante que o clone não herde estilos que o ocultem
+			clone.style.display = 'block';
+			clone.style.visibility = 'visible';
+			measureContainer.appendChild(clone);
+			// Adiciona um pequeno buffer para compensar arredondamentos do navegador
+			return measureContainer.offsetHeight + 1;
+		};
+
+		/**
+		 * DETECTOR DE DISPOSITIVO
+		 * Verifica se o dispositivo do usuário é móvel com base na largura da tela.
+		 * @returns {boolean} Verdadeiro se for um dispositivo móvel.
+		 */
+		 /**
+ * DETECTOR DE DISPOSITIVO (VERSÃO ROBUSTA E DEFINITIVA)
+ * Verifica se o dispositivo é móvel analisando o User Agent e a presença de tela de toque.
+ * Esta abordagem é universal e independe da resolução ou tamanho da tela.
+ * @returns {boolean} Verdadeiro se for um dispositivo móvel.
+ */
+		function isMobileDevice() {
+			// A verificação mais confiável combina múltiplas técnicas para cobrir 99.9% dos casos.
+
+			// 1. Verifica a "identidade" do navegador por palavras-chave comuns em celulares e tablets.
+			const userAgentCheck = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+
+			// 2. Verifica se o dispositivo informa ter uma tela de toque (o indicador mais forte).
+			// 'maxTouchPoints > 0' é o padrão moderno.
+			const touchPointsCheck = navigator.maxTouchPoints > 0;
+
+			// 3. Uma verificação de legado para garantir compatibilidade com navegadores mais antigos.
+			const touchEventCheck = 'ontouchstart' in window;
+
+			// Se QUALQUER uma dessas condições for verdadeira, é um dispositivo móvel.
+			return userAgentCheck || touchPointsCheck || touchEventCheck;
+		}
+		 
+
+		/**
+		 * ORQUESTRADOR DA EXPORTAÇÃO MÓVEL
+		 * Ponto de entrada que gerencia a exibição do modal e chama o motor de layout.
+		 * @async
+		 */
+		async function handleMobileExport() {
+			const previewModal = document.getElementById('export-preview-modal-overlay');
+			const content = document.getElementById('export-preview-modal-content');
+			
+			content.innerHTML = '<div class="flex justify-center items-center p-8"><div class="loader"></div><p class="ml-4">Montando cardápio para celular...</p></div>';
+			previewModal.classList.remove('hidden');
+			previewModal.classList.add('flex');
+
+			// Timeout para garantir que o loader renderize antes do processamento pesado.
+			setTimeout(async () => {
+				try {
+					const pages = await generateMobilePdfPages();
+					content.innerHTML = '';
+					pages.forEach(p => content.appendChild(p));
+
+					const firstPage = pages[0];
+					if (firstPage) {
+						 const scale = (content.clientWidth) / firstPage.offsetWidth;
+						 pages.forEach(p => { p.style.transform = `scale(${scale})`; });
+					}
+
+					document.getElementById('export-preview-print-btn').onclick = () => {
+						executeExport('print');
+					};
+
+				} catch (error) {
+					console.error("Erro ao gerar pré-visualização móvel:", error);
+					content.innerHTML = `<p class="text-red-500 p-8">Ocorreu um erro ao gerar a pré-visualização para o celular.<br><small>${error.message}</small></p>`;
+				}
+			}, 100);
+
+			document.getElementById('close-export-preview-btn').onclick = () => previewModal.classList.add('hidden');
+		}
+
+		/**
+		 * MOTOR DE LAYOUT E GERAÇÃO DE PÁGINAS PARA MOBILE
+		 * Função principal que reconstrói o cardápio aplicando as regras de quebra de página.
+		 * @async
+		 * @returns {Promise<HTMLElement[]>} Um array de elementos <div>, cada um representando uma página final.
+		 */
+		async function generateMobilePdfPages() {
+			// --- PREMISSAS BÁSICAS E CONSTANTES ---
+			const dpi = 96;
+			const px = (mm) => (mm / 25.4) * dpi;
+			const PAGE_W = px(210);
+			const PAGE_H = px(297);
+
+			// PREMISSA BÁSICA 3: Margem mínima no topo.
+			const MARGIN_TOP = px(15);
+			const MARGIN_BOTTOM = px(15);
+			const MARGIN_X = px(12.7);
+
+			const CONTENT_W = PAGE_W - (MARGIN_X * 2);
+
+			// Cria um container de medição fora da tela
+			const mobileMeasureContainer = document.createElement('div');
+			mobileMeasureContainer.style.cssText = `position: absolute; visibility: hidden; left: -9999px; top: 0; width: ${CONTENT_W}px;`;
+			document.body.appendChild(mobileMeasureContainer);
+			
+			// Clona o preview para obter uma cópia limpa dos elementos
+			const livePreviewClone = document.getElementById('menu-preview').cloneNode(true);
+			const headerElem = livePreviewClone.querySelector('.pdf-header');
+			const footerElem = livePreviewClone.querySelector('.pdf-footer');
+			
+			const headerHeight = cloneAndGetElemHeight(headerElem, mobileMeasureContainer);
+			const footerHeight = cloneAndGetElemHeight(footerElem, mobileMeasureContainer);
+
+			const CONTENT_H = PAGE_H - MARGIN_TOP - MARGIN_BOTTOM - footerHeight;
+
+			let pages = [];
+			let currentPageContent = document.createElement('div');
+			let currentHeight = 0;
+
+			const startNewPage = () => {
+				if (currentPageContent && currentPageContent.childNodes.length > 0) {
+					pages.push(currentPageContent);
+				}
+				currentPageContent = document.createElement('div');
+				currentHeight = 0;
+			};
+			
+			// Inicia a primeira página e adiciona o cabeçalho.
+			startNewPage();
+			if (headerElem) {
+				currentPageContent.appendChild(headerElem.cloneNode(true));
+				currentHeight += headerHeight;
+			}
+
+			const categories = Array.from(livePreviewClone.querySelectorAll('.menu-category-container'));
+			
+			for (const categoryElem of categories) {
+				const catTitleElem = categoryElem.querySelector('.menu-category-title');
+				const items = Array.from(categoryElem.querySelectorAll('.menu-item'));
+				const firstItemElem = items[0];
+				
+				const catTitleHeight = cloneAndGetElemHeight(catTitleElem, mobileMeasureContainer);
+				const firstItemHeight = cloneAndGetElemHeight(firstItemElem, mobileMeasureContainer);
+
+				// --- REGRA A: NÃO QUEBRAR ENTRE CATEGORIA E PRIMEIRO ITEM ---
+				if (currentHeight > headerHeight && (currentHeight + catTitleHeight + firstItemHeight > CONTENT_H)) {
+					startNewPage();
+				}
+				
+				const currentCategoryTitle = catTitleElem.cloneNode(true);
+				currentPageContent.appendChild(currentCategoryTitle);
+				currentHeight += catTitleHeight;
+
+				for (let i = 0; i < items.length; i++) {
+					const itemElem = items[i];
+					const itemHeight = cloneAndGetElemHeight(itemElem, mobileMeasureContainer);
+
+					if (currentHeight + itemHeight <= CONTENT_H) {
+						currentPageContent.appendChild(itemElem.cloneNode(true));
+						currentHeight += itemHeight;
+					} else {
+						// O item inteiro não cabe. Precisa ser quebrado.
+						startNewPage();
+						
+						// --- REGRA B (Continuação): REPETIR CATEGORIA SE NECESSÁRIO ---
+						currentPageContent.appendChild(catTitleElem.cloneNode(true));
+						currentHeight += catTitleHeight;
+						
+						// Cria a base do item (sem as variações) para adicionar à nova página
+						const itemBaseContainer = itemElem.cloneNode(true);
+						const variationsBlock = itemBaseContainer.querySelector('.variations-block');
+						if (variationsBlock) variationsBlock.remove();
+						
+						const itemBaseHeight = cloneAndGetElemHeight(itemBaseContainer, mobileMeasureContainer);
+						currentPageContent.appendChild(itemBaseContainer);
+						currentHeight += itemBaseHeight;
+
+						const originalVariationsBlock = itemElem.querySelector('.variations-block');
+						if (originalVariationsBlock) {
+							const variations = Array.from(originalVariationsBlock.querySelectorAll('.variation-row'));
+							const lastItemOnPage = currentPageContent.lastChild;
+							const newVariationsBlock = originalVariationsBlock.cloneNode(true);
+							newVariationsBlock.querySelector('.variations-container').innerHTML = '';
+							lastItemOnPage.querySelector('.content-wrapper').appendChild(newVariationsBlock);
+
+							for (const variationElem of variations) {
+								const variationHeight = cloneAndGetElemHeight(variationElem, mobileMeasureContainer);
+								
+								// --- REGRA C: NÃO QUEBRAR VARIAÇÕES ---
+								if (currentHeight + variationHeight > CONTENT_H) {
+									startNewPage();
+									// Repete categoria e item base na nova página
+									currentPageContent.appendChild(catTitleElem.cloneNode(true));
+									currentHeight += catTitleHeight;
+									
+									const newItemBase = itemBaseContainer.cloneNode(true);
+									currentPageContent.appendChild(newItemBase);
+									currentHeight += itemBaseHeight;
+									
+									const newerVariationsBlock = originalVariationsBlock.cloneNode(true);
+									newerVariationsBlock.querySelector('.variations-container').innerHTML = '';
+									newItemBase.querySelector('.content-wrapper').appendChild(newerVariationsBlock);
+								}
+								
+								// Adiciona a variação ao último item da página atual
+								const finalItemTarget = currentPageContent.lastChild;
+								finalItemTarget.querySelector('.variations-container').appendChild(variationElem.cloneNode(true));
+								currentHeight += variationHeight;
+							}
+						}
+					}
+				}
+			}
+
+			startNewPage(); // Finaliza a última página
+
+			// --- Montagem Final dos Elementos de Página ---
+			const finalPageElements = [];
+			const totalPages = pages.length;
+
+			pages.forEach((pageContent, index) => {
+				const pageContainer = document.createElement('div');
+				pageContainer.className = 'export-page';
+				pageContainer.style.cssText = `width: ${PAGE_W}px; height: ${PAGE_H}px; background-color: ${currentCardapio.companyColors.isBackgroundTransparent ? 'transparent' : currentCardapio.companyColors.background}; overflow: hidden; position: relative; display: flex; flex-direction: column;`;
+
+				const contentHolder = document.createElement('div');
+				contentHolder.style.cssText = `padding: ${MARGIN_TOP}px ${MARGIN_X}px 0; flex-grow: 1;`;
+				contentHolder.appendChild(pageContent);
+				pageContainer.appendChild(contentHolder);
+				
+				// PREMISSA BÁSICA 2: Rodapé e paginação consistentes.
+				if (footerElem) {
+					const finalFooter = footerElem.cloneNode(true);
+					finalFooter.style.cssText = `position: absolute; bottom: ${MARGIN_BOTTOM}px; left: ${MARGIN_X}px; right: ${MARGIN_X}px; flex-shrink: 0;`;
+
+					if (currentCardapio.headerOptions.paginate) {
+						const pageNumAlignClass = { left: 'text-left', center: 'text-center', right: 'text-right' }[currentCardapio.headerOptions.pageNumPos];
+						const pageNumFormatStyle = (fmt) => { if (!fmt) return ''; return `${fmt.bold ? 'font-weight: bold;' : ''} ${fmt.italic ? 'font-style: italic;' : ''} ${fmt.underline ? 'text-decoration: underline;' : ''}`; };
+						
+						const paginationDiv = document.createElement('div');
+						paginationDiv.className = `w-full mt-2 pt-2 border-t-2`;
+						paginationDiv.style.borderTopStyle = currentCardapio.style.borderStyle;
+						paginationDiv.style.borderColor = currentCardapio.companyColors.lines;
+						paginationDiv.innerHTML = `<div class="mt-1 text-sm menu-header-info w-full ${pageNumAlignClass}" style="${pageNumFormatStyle(currentCardapio.headerOptions.pageNumFormat)}">${index + 1} / ${totalPages}</div>`;
+						finalFooter.appendChild(paginationDiv);
+					}
+					
+					pageContainer.appendChild(finalFooter);
+				}
+				
+				finalPageElements.push(pageContainer);
+			});
+
+			document.body.removeChild(mobileMeasureContainer);
+			return finalPageElements;
+		}
+
+		// --- FIM: ROTINA DEFINITIVA PARA EXPORTAÇÃO EM DISPOSITIVOS MÓVEIS ---
+		// ========================================================================	
+    })();
+
+
+    // --- FUNÇÕES UTILITÁRIAS E GERAIS ---
+    document.getElementById('refresh-btn').addEventListener('click', () => { const openStates = getOpenStates(); renderAll(); applyOpenStates(openStates); });
+    document.getElementById('toggle-editor-btn').addEventListener('click', () => { const editor = document.getElementById('editor-section'); const preview = document.getElementById('preview-section'); const wrapper = document.getElementById('content-wrapper'); editor.classList.toggle('hidden'); if (window.innerWidth < 1024) { preview.classList.toggle('hidden', !editor.classList.contains('hidden')); } if(editor.classList.contains('hidden')) { wrapper.classList.replace('lg:grid-cols-2', 'lg:grid-cols-1'); } else { wrapper.classList.replace('lg:grid-cols-1', 'lg:grid-cols-2'); } updateViewModeDisplay(); });
+    document.getElementById('toggle-preview-btn').addEventListener('click', () => { const editor = document.getElementById('editor-section'); const preview = document.getElementById('preview-section'); const wrapper = document.getElementById('content-wrapper'); preview.classList.toggle('hidden'); if (window.innerWidth < 1024) { editor.classList.toggle('hidden', !preview.classList.contains('hidden')); } if(preview.classList.contains('hidden')) { wrapper.classList.replace('lg:grid-cols-2', 'lg:grid-cols-1'); } else { wrapper.classList.replace('lg:grid-cols-1', 'lg:grid-cols-2'); } updateViewModeDisplay(); });
+    document.getElementById('swap-panels-btn').addEventListener('click', () => { const editor = document.getElementById('editor-section'); const preview = document.getElementById('preview-section'); if(editor.classList.contains('lg:order-1')) { editor.classList.replace('lg:order-1', 'lg:order-2'); preview.classList.replace('lg:order-2', 'lg:order-1'); } else { editor.classList.replace('lg:order-2', 'lg:order-1'); preview.classList.replace('lg:order-1', 'lg:order-2'); } });
+    
+    // --- Funções de gerenciamento de logo e tema ---
+    function updateLogo() {
+        const isDark = document.documentElement.classList.contains('dark');
+        const logo = document.getElementById('logo-principal');
+        if (logo) {
+            logo.src = isDark ? 'assets/logotextdarkbcg.svg' : 'assets/logotextclearbcg.svg';
+        }
+    }
+    
+    // ####################################################################
+    // ### INÍCIO DA CORREÇÃO DEFINITIVA DO JAVASCRIPT PARA OS MENUS
+    // ####################################################################
+
+    // --- LÓGICA PARA RESPONSIVIDADE E ESTADO DA UI ---
+
+    // ESTA FUNÇÃO SÓ REDESENHA O CONTEÚDO DOS MENUS (OS ITENS DA LISTA)
+    function rebuildMobileMenuContents() {
+        const leftToolbar = document.getElementById('desktop-left-toolbar');
+        const rightToolbar = document.getElementById('desktop-right-toolbar');
+        const actionsMenu = document.getElementById('mobile-menu-actions');
+        const toolsMenu = document.getElementById('mobile-menu-tools');
+
+        if (!leftToolbar || !rightToolbar || !actionsMenu || !toolsMenu) return;
+
+        actionsMenu.innerHTML = ''; // Limpa o menu
+        toolsMenu.innerHTML = '';   // Limpa o menu
+
+        // Recria os itens do menu de ações a partir da barra de desktop
+        Array.from(leftToolbar.children).forEach(btn => {
+            const menuItem = document.createElement('a');
+            menuItem.href = "#";
+            menuItem.className = 'mobile-menu-item';
+            menuItem.dataset.id = btn.id;
+            menuItem.innerHTML = `${btn.innerHTML} <span class="text-sm">${btn.title}</span>`;
+            menuItem.onclick = (e) => { if (!menuItem.classList.contains('opacity-50')) { e.preventDefault(); btn.click(); closeAllMobileMenus(); } };
+            actionsMenu.appendChild(menuItem);
+        });
+
+        // Recria os itens do menu de ferramentas a partir da barra de desktop
+        Array.from(rightToolbar.children).forEach(el => {
+            const isLink = el.tagName === 'A';
+            const btn = isLink ? el.querySelector('button') : el;
+            if (!btn) return;
+
+            const menuItem = document.createElement('a');
+            menuItem.href = isLink ? el.href : "#";
+            if(isLink) {
+                menuItem.target = el.target;
+                if(el.hasAttribute('download')) menuItem.download = true;
+            }
+            menuItem.className = 'mobile-menu-item';
+            menuItem.dataset.id = btn.id;
+            menuItem.innerHTML = `${btn.innerHTML} <span class="text-sm">${btn.title}</span>`;
+            if(!isLink) {
+                menuItem.onclick = (e) => { 
+                    if (!menuItem.classList.contains('opacity-50')) { 
+                        e.preventDefault(); 
+                        btn.click(); 
+                        closeAllMobileMenus(); 
+                    } 
+                };
+            }
+            toolsMenu.appendChild(menuItem);
+        });
+
+        updateToolbarState(); // Garante que o estado (habilitado/desabilitado) dos novos itens esteja correto
+    }
+
+    // ESTA FUNÇÃO SÓ CONFIGURA OS CLIQUES DOS BOTÕES (HAMBÚRGUER E 3 PONTOS)
+    function setupMobileMenus() {
+        const actionsBtn = document.getElementById('mobile-menu-actions-btn');
+        const toolsBtn = document.getElementById('mobile-menu-tools-btn');
+        const actionsMenu = document.getElementById('mobile-menu-actions');
+        const toolsMenu = document.getElementById('mobile-menu-tools');
+
+        // Configura os cliques dos botões principais UMA ÚNICA VEZ
+        actionsBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            toolsMenu.classList.add('hidden');
+            actionsMenu.classList.toggle('hidden');
+        });
+
+        toolsBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            actionsMenu.classList.add('hidden');
+            toolsMenu.classList.toggle('hidden');
+        });
+
+        // Desenha o conteúdo dos menus pela primeira vez
+        rebuildMobileMenuContents();
+    }
+    
+    function closeAllMobileMenus() {
+        document.getElementById('mobile-menu-actions').classList.add('hidden');
+        document.getElementById('mobile-menu-tools').classList.add('hidden');
+    }
+
+    document.getElementById('dark-mode-btn').addEventListener('click', () => {
+        document.documentElement.classList.toggle('dark');
+        const isDark = document.documentElement.classList.contains('dark');
+        document.getElementById('moon-icon').classList.toggle('hidden', isDark);
+        document.getElementById('sun-icon').classList.toggle('hidden', !isDark);
+        updateLogo();
+        renderPreview();
+        // AQUI ESTÁ A CORREÇÃO: CHAMAR A FUNÇÃO QUE SÓ REDESENHA O CONTEÚDO
+        rebuildMobileMenuContents();
+    });
+
+    // --- FIM DA SEÇÃO DE LÓGICA DOS MENUS MÓVEIS ---
+
+    document.addEventListener('DOMContentLoaded', updateLogo);
+		
+    document.getElementById('zoom-in-btn').addEventListener('click', () => { currentZoom = Math.min(2.0, parseFloat((currentZoom + 0.1).toFixed(1))); renderPreview(); });
+    document.getElementById('zoom-out-btn').addEventListener('click', () => { currentZoom = Math.max(0.5, parseFloat((currentZoom - 0.1).toFixed(1))); renderPreview(); });
+    document.getElementById('zoom-reset-btn').addEventListener('click', () => { currentZoom = 1.0; renderPreview(); });
+    function updateHeaderFileName() { const d = document.getElementById('current-filename-display'); if(!d) return; if (currentFileName) { d.textContent = `${currentFileName.replace(/\.json$/i, '')}${isDirty ? '*' : ''}`; } else if (currentCardapio) { d.textContent = 'Cardápio sem título*'; } else { d.textContent = ''; } }
+    function updateViewModeDisplay() { const d = document.getElementById('view-mode-display'); if (!d) return; const eH = document.getElementById('editor-section').classList.contains('hidden'); const pH = document.getElementById('preview-section').classList.contains('hidden'); if (eH) { d.textContent = 'Modo de Visualização: Preview'; } else if (pH) { d.textContent = 'Modo de Visualização: Editor'; } else { d.textContent = 'Modo de Visualização: Duplo'; } }
+    window.addEventListener('beforeunload', (e) => { if (isDirty) { e.preventDefault(); e.returnValue = ''; } });
+    const modalOverlay = document.getElementById('custom-modal-overlay');
+    function showModal(title, contentHTML, onConfirm = null) { modalOverlay.querySelector('#custom-modal-title').textContent = title; modalOverlay.querySelector('#custom-modal-content').innerHTML = contentHTML; const actions = modalOverlay.querySelector('#custom-modal-actions'); actions.innerHTML = ''; const cancelBtn = document.createElement('button'); cancelBtn.textContent = onConfirm ? 'Cancelar' : 'OK'; cancelBtn.className = 'px-4 py-2 text-sm font-semibold text-slate-700 bg-slate-200 rounded-md hover:bg-slate-300 dark:bg-slate-600 dark:text-slate-200 dark:hover:bg-slate-700'; cancelBtn.onclick = () => modalOverlay.classList.add('hidden'); actions.appendChild(cancelBtn); if (onConfirm) { const confirmBtn = document.createElement('button'); confirmBtn.textContent = 'Confirmar'; confirmBtn.className = 'px-4 py-2 text-sm font-semibold text-white bg-blue-600 rounded-md hover:bg-blue-700'; confirmBtn.onclick = () => { onConfirm(); modalOverlay.classList.add('hidden'); }; actions.appendChild(confirmBtn); } modalOverlay.classList.remove('hidden'); modalOverlay.classList.add('flex'); }
+    function showModalWithThreeButtons(title, contentHTML, confirmText, onConfirm, thirdBtnText, onThirdBtnClick) { modalOverlay.querySelector('#custom-modal-title').textContent = title; modalOverlay.querySelector('#custom-modal-content').innerHTML = contentHTML; const actions = modalOverlay.querySelector('#custom-modal-actions'); actions.innerHTML = ''; const cancelBtn = document.createElement('button'); cancelBtn.textContent = 'Cancelar'; cancelBtn.className = 'px-4 py-2 text-sm font-semibold text-slate-700 bg-slate-200 rounded-md hover:bg-slate-300 dark:bg-slate-600 dark:text-slate-200 dark:hover:bg-slate-700'; cancelBtn.onclick = () => modalOverlay.classList.add('hidden'); const thirdBtn = document.createElement('button'); thirdBtn.textContent = thirdBtnText; thirdBtn.className = 'px-4 py-2 text-sm font-semibold text-white bg-red-600 rounded-md hover:bg-red-700'; thirdBtn.onclick = () => { onThirdBtnClick(); modalOverlay.classList.add('hidden'); }; const confirmBtn = document.createElement('button'); confirmBtn.textContent = confirmText; confirmBtn.className = 'px-4 py-2 text-sm font-semibold text-white bg-blue-600 rounded-md hover:bg-blue-700'; confirmBtn.onclick = async () => { await onConfirm(); modalOverlay.classList.add('hidden'); }; actions.appendChild(cancelBtn); actions.appendChild(thirdBtn); actions.appendChild(confirmBtn); modalOverlay.classList.remove('hidden'); modalOverlay.classList.add('flex'); }
+    modalOverlay.addEventListener('click', (e) => { if (e.target === modalOverlay) { modalOverlay.classList.add('hidden'); } });
+    
+    document.getElementById('editor').addEventListener('focusin', (e) => { const target = e.target; if ((target.tagName === 'INPUT' && target.type === 'text') || target.tagName === 'TEXTAREA') { target.select(); } });
+    
+    function toggleBackgroundColorInput(checkbox) {
+        const isChecked = checkbox.checked;
+        const backgroundInput = document.getElementById('background-color-input');
+        const backgroundSwatch = document.getElementById('background-color-swatch');
+        if (!backgroundInput || !backgroundSwatch) return;
+
+        backgroundInput.disabled = isChecked;
+        if (isChecked) {
+            backgroundSwatch.classList.add('transparent-pattern');
+            backgroundSwatch.style.backgroundColor = '';
+        } else {
+            backgroundSwatch.classList.remove('transparent-pattern');
+            backgroundSwatch.style.backgroundColor = currentCardapio.companyColors.background;
+        }
+
+        if (currentCardapio) {
+            currentCardapio.companyColors.isBackgroundTransparent = isChecked;
+            isDirty = true;
+        }
+        renderPreview();
+    }
+
+    function applyFormat(checkbox) { const formatType = checkbox.dataset.format; const isChecked = checkbox.checked; const formatDiv = checkbox.closest('[data-format-target]'); if (!formatDiv) return; const formatField = formatDiv.dataset.formatTarget; let targetObject = null; const variationRow = checkbox.closest('.variation-row'); const itemBlock = checkbox.closest('.item-block'); const categoryBlock = checkbox.closest('.category-block'); const configSection = checkbox.closest('[data-section="config"]'); if (variationRow) { const catIdx = parseInt(itemBlock.dataset.catIndex); const itemIdx = parseInt(itemBlock.dataset.itemIndex); const varIdx = parseInt(variationRow.dataset.varIndex); targetObject = currentCardapio.categories[catIdx].items[itemIdx].variations[varIdx]; } else if (itemBlock) { const catIdx = parseInt(itemBlock.dataset.catIndex); const itemIdx = parseInt(itemBlock.dataset.itemIndex); targetObject = currentCardapio.categories[catIdx].items[itemIdx]; } else if (categoryBlock) { const catIdx = parseInt(categoryBlock.dataset.catIndex); targetObject = currentCardapio.categories[catIdx]; } else { targetObject = (formatField === 'topPhoneFormat' || formatField === 'pageNumFormat') ? currentCardapio.headerOptions : currentCardapio.config[formatField]; } if (targetObject) { let formatObjectKey = formatField.includes('Format') ? formatField : formatField.includes('_format') ? formatField : 'format'; if (!targetObject[formatObjectKey]) { targetObject[formatObjectKey] = { bold: false, italic: false, underline: false }; } targetObject[formatObjectKey][formatType] = isChecked; isDirty = true; renderPreview(); } }
+    
+    function updateToolbarState() {
+        const cardapioAberto = !!currentCardapio;
+        const idsParaDesabilitar = [
+            'new-cardapio-btn', 'open-cardapio-btn', 'save-cardapio-btn', 'save-as-cardapio-btn', 'close-cardapio-btn', 'delete-cardapio-btn',
+            'refresh-btn', 'swap-panels-btn', 'toggle-preview-btn', 'toggle-editor-btn',
+            'zoom-out-btn', 'zoom-in-btn', 'zoom-reset-btn', 'export-btn'
+        ];
+        
+        idsParaDesabilitar.forEach(id => {
+            const btn = document.getElementById(id);
+            if(btn) {
+                if(id === 'new-cardapio-btn' || id === 'open-cardapio-btn') {
+                    btn.disabled = false;
+                    btn.classList.remove('opacity-50');
+                    btn.classList.remove('cursor-not-allowed');
+                } else {
+                    btn.disabled = !cardapioAberto;
+                    btn.classList.toggle('opacity-50', !cardapioAberto);
+                    btn.classList.toggle('cursor-not-allowed', !cardapioAberto);
+                }
+            }
+            
+            const mobileMenuItem = document.querySelector(`.mobile-menu-item[data-id="${id}"]`);
+            if (mobileMenuItem) {
+                if(id === 'new-cardapio-btn' || id === 'open-cardapio-btn') {
+                    mobileMenuItem.classList.remove('opacity-50');
+                    mobileMenuItem.classList.remove('cursor-not-allowed');
+                } else {
+                    mobileMenuItem.classList.toggle('opacity-50', !cardapioAberto);
+                    mobileMenuItem.classList.toggle('cursor-not-allowed', !cardapioAberto);
+                }
+            }
+        });
+        
+        const zoomSpan = document.getElementById('zoom-percentage');
+        if(zoomSpan) {
+            zoomSpan.classList.toggle('opacity-50', !cardapioAberto);
+        }
+    }
+
+    // --- INICIALIZAÇÃO DA APLICAÇÃO ---
+    document.addEventListener('DOMContentLoaded', () => {
+        renderAll();
+        // AQUI ESTÁ A CORREÇÃO: CHAMAR A FUNÇÃO PRINCIPAL DE SETUP SÓ UMA VEZ
+        setupMobileMenus();
+        
+        document.getElementById('help-btn').addEventListener('click', () => {
+            const link = document.createElement('a');
+            link.href = 'assets/tutorial.pdf';
+            link.target = '_blank';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('#mobile-menu-actions-btn') && !e.target.closest('#mobile-menu-tools-btn')) {
+                closeAllMobileMenus();
+            }
+        });
+        
+        window.addEventListener('resize', () => {
+            if (window.innerWidth >= 1024) { 
+                document.getElementById('editor-section').classList.remove('hidden');
+                document.getElementById('preview-section').classList.remove('hidden');
+            }
+        });
+    });
+	
+	// ####################################################################
+	// ### FIM DA CORREÇÃO DEFINITIVA DO JAVASCRIPT
+	// ####################################################################
+	
+	/* ======================================================================== */
+    /* --- SCRIPT DEFINITIVO PARA RESPONSIVIDADE - NÃO MEXER MAIS NISSO --- */
+    /* ======================================================================== */
+    function updatePreviewScale() {
+        const wrapper = document.querySelector('.preview-wrapper');
+        const preview = document.getElementById('menu-preview');
+
+        if (wrapper && preview && window.innerWidth < 1023) {
+            const containerWidth = wrapper.parentElement.clientWidth;
+            const previewNaturalWidth = 595;
+            const scale = (containerWidth - 16) / previewNaturalWidth;
+
+            if (scale < 1) {
+                preview.style.setProperty('--preview-scale', scale);
+            } else {
+                preview.style.setProperty('--preview-scale', 1);
+            }
+        } else if (preview) {
+            preview.style.setProperty('--preview-scale', 1);
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        updatePreviewScale();
+        window.addEventListener('resize', updatePreviewScale);
+        
+        const toggleEditorBtn = document.getElementById('toggle-editor-btn');
+        if(toggleEditorBtn) {
+            toggleEditorBtn.addEventListener('click', () => setTimeout(updatePreviewScale, 350));
+        }
+
+        const togglePreviewBtn = document.getElementById('toggle-preview-btn');
+        if(togglePreviewBtn) {
+            togglePreviewBtn.addEventListener('click', () => setTimeout(updatePreviewScale, 350));
+        }
+    });
+
+
+    /* * ========================================================================
+     * --- FUNÇÃO ADICIONAL: ZOOM COM TOQUE DUPLO NO MODAL DE EXPORTAÇÃO MOBILE ---
+     * ========================================================================
+     */
+    function setupMobileExportDoubleClickZoom() {
+        const modalOverlay = document.getElementById('export-preview-modal-overlay');
+        const modalContent = document.getElementById('export-preview-modal-content');
+
+        if (!modalOverlay || !modalContent) {
+            return;
+        }
+
+        let lastTapTime = 0;
+        
+        modalContent.addEventListener('touchend', function(event) {
+            if (window.innerWidth >= 767) {
+                return;
+            }
+
+            const currentTime = new Date().getTime();
+            const timeSinceLastTap = currentTime - lastTapTime;
+
+            if (timeSinceLastTap < 300 && timeSinceLastTap > 0) {
+                event.preventDefault(); 
+                toggleExportZoom(modalContent);
+                lastTapTime = 0;
+            } else {
+                lastTapTime = currentTime;
+            }
+        });
+
+        modalContent.addEventListener('dblclick', function(event) {
+            if (window.innerWidth < 767) {
+                 event.preventDefault();
+                 toggleExportZoom(modalContent);
+            }
+        });
+
+        function toggleExportZoom(contentArea) {
+            const pages = contentArea.querySelectorAll('.export-page');
+            if (pages.length === 0) return;
+
+            const firstPage = pages[0];
+            const currentTransform = firstPage.style.transform;
+
+            const isZoomedIn = !currentTransform || currentTransform.includes('scale(1)');
+
+            if (isZoomedIn) {
+                const scale = (contentArea.clientWidth) / (firstPage.offsetWidth || 595);
+                pages.forEach(page => {
+                    page.style.transform = `scale(${scale})`;
+                });
+            } else {
+                pages.forEach(page => {
+                    page.style.transform = 'scale(1.0)';
+                });
+            }
+        }
+    }
+    document.addEventListener('DOMContentLoaded', setupMobileExportDoubleClickZoom);
+
+    
+    </script>
+</body>
+</html>

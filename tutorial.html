@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manual de Uso - QuickMenu Pro</title>
+
+    <meta name="description" content="Aprenda a usar o QuickMenu Pro com este manual completo. Crie, edite e exporte cardápios profissionais em PDF com facilidade.">
+    <meta name="robots" content="index, follow">
+    <meta name="author" content="WhizzyTools">
+    <link rel="canonical" href="https://[SEU-LINK-AQUI]/tutorial.html">
+
+    <meta property="og:title" content="Manual de Uso - QuickMenu Pro">
+    <meta property="og:description" content="Aprenda a usar todas as ferramentas do QuickMenu Pro para criar cardápios incríveis.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://[SEU-LINK-AQUI]/tutorial.html">
+    <meta property="og:image" content="https://[SEU-LINK-AQUI]/assets/og-image.png"> <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Manual de Uso - QuickMenu Pro">
+    <meta name="twitter:description" content="O guia completo para dominar a criação de cardápios com o QuickMenu Pro.">
+    <meta name="twitter:image" content="https://[SEU-LINK-AQUI]/assets/og-image.png"> <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #f8fafc;
+            --bg-sidebar: #f1f5f9;
+            --bg-header: #ffffff;
+            --text-main: #334155;
+            --text-headings: #1e293b;
+            --text-link: #4f46e5;
+            --text-link-hover: #312e81;
+            --border-color: #e2e8f0;
+            --search-bg: #f8fafc;
+            --search-border: #cbd5e1;
+            --search-focus-border: #3b82f6;
+            --highlight-bg: #fef08a;
+            --highlight-text: #713f12;
+            --btn-bg: #e2e8f0;
+            --btn-hover-bg: #cbd5e1;
+        }
+
+        html.dark {
+            --bg-main: #0f172a;
+            --bg-sidebar: #1e293b;
+            --bg-header: #1e293b;
+            --text-main: #cbd5e1;
+            --text-headings: #f1f5f9;
+            --text-link: #818cf8;
+            --text-link-hover: #a78bfa;
+            --border-color: #334155;
+            --search-bg: #334155;
+            --search-border: #475569;
+            --search-focus-border: #60a5fa;
+            --highlight-bg: #facc15;
+            --highlight-text: #422006;
+            --btn-bg: #334155;
+            --btn-hover-bg: #475569;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            font-family: 'Lato', sans-serif;
+        }
+
+        h1, h2, h3 { color: var(--text-headings); font-family: 'Poppins', sans-serif; }
+        a { color: var(--text-link); }
+        a:hover { color: var(--text-link-hover); }
+        mark { background-color: var(--highlight-bg); color: var(--highlight-text); border-radius: 3px; padding: 0 2px;}
+
+        .sidebar {
+            background-color: var(--bg-sidebar);
+            border-right: 1px solid var(--border-color);
+            transition: transform 0.3s ease-in-out;
+        }
+        
+        .main-header {
+            background-color: var(--bg-header);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .sidebar-link.active {
+            background-color: var(--text-link);
+            color: white !important;
+            font-weight: 600;
+        }
+        
+        html.dark .sidebar-link.active {
+             background-color: var(--text-link);
+        }
+
+        #tutorial-content section {
+            border-bottom: 1px dashed var(--border-color);
+            padding-bottom: 2rem;
+            margin-bottom: 2rem;
+        }
+        #tutorial-content section:last-child {
+            border-bottom: none;
+        }
+
+        @media print {
+            body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .no-print { display: none !important; }
+            #main-content-wrapper { display: block !important; }
+            #main-content {
+                display: block !important;
+                width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            #tutorial-content section { page-break-inside: avoid; }
+            h1, h2, h3 { color: #000 !important; }
+            body, p, li { color: #333 !important; }
+            a { color: #0000EE !important; text-decoration: none; }
+            mark { background-color: #FFFF00 !important; color: #000 !important; }
+            code { color: #333 !important; background-color: #f1f1f1 !important; }
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <div id="main-content-wrapper" class="relative min-h-screen md:flex">
+        <div class="no-print md:hidden flex justify-between items-center p-4 main-header sticky top-0 z-20">
+            <h1 class="text-xl font-bold">Manual QuickMenu Pro</h1>
+            <button id="mobile-menu-btn" class="p-2 rounded-md hover:bg-gray-200 dark:hover:bg-slate-700">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+            </button>
+        </div>
+
+        <aside id="sidebar" class="sidebar no-print w-72 space-y-6 py-7 px-2 absolute inset-y-0 left-0 transform -translate-x-full md:relative md:translate-x-0 z-30 flex-shrink-0">
+            <h1 class="text-2xl font-extrabold px-4 text-center">QuickMenu Pro</h1>
+            <nav id="table-of-contents" class="text-sm">
+                <a href="#cap1" class="sidebar-link block py-2 px-4 rounded transition duration-200 hover:bg-indigo-500 hover:text-white">1. Visão Geral</a>
+                <a href="#cap2" class="sidebar-link block py-2 px-4 rounded transition duration-200 hover:bg-indigo-500 hover:text-white">2. A Interface</a>
+                <a href="#cap3" class="sidebar-link block py-2 px-4 rounded transition duration-200 hover:bg-indigo-500 hover:text-white">3. Barra de Ferramentas</a>
+                <a href="#cap4" class="sidebar-link block py-2 px-4 rounded transition duration-200 hover:bg-indigo-500 hover:text-white">4. Gerenciando Arquivos</a>
+                <a href="#cap5" class="sidebar-link block py-2 px-4 rounded transition duration-200 hover:bg-indigo-500 hover:text-white">5. Acordeon: Dados</a>
+                <a href="#cap6" class="sidebar-link block py-2 px-4 rounded transition duration-200 hover:bg-indigo-500 hover:text-white">6. Acordeon: Exibição</a>
+                <a href="#cap7" class="sidebar-link block py-2 px-4 rounded transition duration-200 hover:bg-indigo-500 hover:text-white">7. Acordeon: Estilo</a>
+                <a href="#cap8" class="sidebar-link block py-2 px-4 rounded transition duration-200 hover:bg-indigo-500 hover:text-white">8. Estrutura do Cardápio</a>
+                <a href="#cap9" class="sidebar-link block py-2 px-4 rounded transition duration-200 hover:bg-indigo-500 hover:text-white">9. Manipulando Categorias</a>
+                <a href="#cap10" class="sidebar-link block py-2 px-4 rounded transition duration-200 hover:bg-indigo-500 hover:text-white">10. Manipulando Itens</a>
+                <a href="#cap11" class="sidebar-link block py-2 px-4 rounded transition duration-200 hover:bg-indigo-500 hover:text-white">11. Manipulando Variações</a>
+                <a href="#cap12" class="sidebar-link block py-2 px-4 rounded transition duration-200 hover:bg-indigo-500 hover:text-white">12. Exportar e Imprimir</a>
+                <a href="#cap13" class="sidebar-link block py-2 px-4 rounded transition duration-200 hover:bg-indigo-500 hover:text-white">13. Dicas e Truques</a>
+            </nav>
+        </aside>
+
+        <main id="main-content" class="flex-1 overflow-y-auto">
+            <div class="p-4 sm:p-6 lg:p-10">
+                <header class="main-header no-print sticky top-0 z-10 py-4 px-6 mb-8 rounded-lg shadow-sm -mx-4 sm:-mx-6 lg:-mx-10 mt-[-1rem] sm:mt-[-1.5rem] lg:mt-[-2.5rem]">
+                    <div class="flex flex-col md:flex-row items-center justify-between gap-4 max-w-5xl mx-auto">
+                        <div class="relative w-full md:w-1/2">
+                            <input type="search" id="search-input" placeholder="Buscar no manual..." class="w-full py-2 pl-10 pr-4 rounded-lg border focus:outline-none" style="background-color: var(--search-bg); border-color: var(--search-border); color: var(--text-main);">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <div id="search-results-nav" class="text-sm hidden items-center gap-2">
+                                <span id="search-counter"></span>
+                                <button id="prev-result" class="p-2 rounded-md" style="background-color: var(--btn-bg);"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"></path></svg></button>
+                                <button id="next-result" class="p-2 rounded-md" style="background-color: var(--btn-bg);"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg></button>
+                            </div>
+                            <button id="print-btn" title="Imprimir Manual" class="p-2 rounded-md" style="background-color: var(--btn-bg);">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                            </button>
+                            <button id="theme-toggle-btn" title="Alternar Modo Escuro" class="p-2 rounded-md" style="background-color: var(--btn-bg);">
+                                <svg id="theme-moon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+                                <svg id="theme-sun" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                            </button>
+                        </div>
+                    </div>
+                </header>
+
+                <article id="tutorial-content" class="prose dark:prose-invert max-w-5xl mx-auto">
+                    <section id="cap1">
+                        <h2 class="text-3xl font-bold mb-4">1. Visão Geral e Conceitos Básicos</h2>
+                        <p>O <strong>QuickMenu Pro</strong> é uma ferramenta poderosa para criar cardápios profissionais diretamente no seu navegador, seja no computador ou no celular. Ele foi projetado para ser intuitivo, rápido e totalmente personalizável.</p>
+                        <h3 class="text-xl font-semibold mt-6 mb-2">Como funciona?</h3>
+                        <p>Tudo o que você cria fica salvo localmente no seu dispositivo. O programa não envia seus dados para nenhum servidor. Isso significa:</p>
+                        <ul class="list-disc list-inside space-y-2 mt-4">
+                            <li><strong>Privacidade Total:</strong> Seus dados são seus e ficam apenas com você.</li>
+                            <li><strong>Cardápios Ilimitados:</strong> Você pode criar e salvar quantos cardápios quiser. O único limite é o espaço de armazenamento do seu computador ou celular.</li>
+                            <li><strong>Salvamento Local:</strong> Cada cardápio é salvo como um único arquivo com a extensão <code class="bg-gray-200 dark:bg-slate-700 p-1 rounded-md text-sm">.json</code>. Pense nele como um "documento" do seu cardápio. Você pode guardá-lo em qualquer pasta, enviar por e-mail ou fazer backup.</li>
+                            <li><strong>Uso Offline:</strong> Uma vez que a página é carregada, você pode usar o programa mesmo sem conexão com a internet.</li>
+                        </ul>
+                        <h3 class="text-xl font-semibold mt-6 mb-2">Impressão e Exportação</h3>
+                        <p>O objetivo final é gerar um cardápio em PDF. O QuickMenu Pro faz isso de forma inteligente, usando a função de impressão do seu próprio navegador. Ao clicar em "Exportar", ele gera uma pré-visualização paginada e, ao confirmar, abre a janela de impressão, onde você pode escolher "Salvar como PDF" para gerar o arquivo final no formato A4.</p>
+                    </section>
+
+                    <section id="cap2">
+                        <h2 class="text-3xl font-bold mb-4">2. Conhecendo a Interface</h2>
+                        <p>A interface do QuickMenu Pro é dividida em duas áreas principais, visíveis lado a lado no computador:</p>
+                        <ul class="list-disc list-inside space-y-2 mt-4">
+                            <li><strong>Painel do Editor (Esquerda):</strong> É aqui que a mágica acontece. Você irá inserir os dados do seu estabelecimento, escolher cores, fontes e, o mais importante, adicionar as categorias e itens do seu cardápio.</li>
+                            <li><strong>Painel de Pré-visualização (Direita):</strong> Mostra em tempo real exatamente como seu cardápio está ficando. Cada alteração feita no editor é refletida instantaneamente aqui.</li>
+                        </ul>
+                        <h3 class="text-xl font-semibold mt-6 mb-2">Uso no Celular</h3>
+                        <p>No celular, para otimizar o espaço, os painéis não aparecem juntos. Você alterna entre eles usando os botões na barra superior (veja o próximo capítulo). Você pode focar no Editor para preencher os dados e depois mudar para a Pré-visualização para ver o resultado.</p>
+                        <h3 class="text-xl font-semibold mt-6 mb-2">Modo Claro e Escuro</h3>
+                        <p>Para seu conforto visual, o sistema possui um modo claro (padrão) e um modo escuro. Você pode alternar entre eles a qualquer momento usando o botão com o ícone de lua/sol na barra de ferramentas superior. A sua preferência fica salva para a próxima vez que usar o programa.</p>
+                    </section>
+                    
+                    <section id="cap3">
+                        <h2 class="text-3xl font-bold mb-4">3. A Barra de Ferramentas Superior</h2>
+                        <p>A barra no topo da tela contém todos os comandos principais. No computador, eles estão divididos em dois grupos (esquerda e direita). No celular, eles estão agrupados em dois menus de "hambúrguer" (☰) e "mais opções" (⋮).</p>
+                        <h3 class="text-xl font-semibold mt-6 mb-2">Ferramentas de Arquivo (Esquerda / Menu ☰)</h3>
+                        <ul class="list-disc list-inside space-y-2 mt-4">
+                            <li><strong>Criar Novo:</strong> Inicia um cardápio do zero.</li>
+                            <li><strong>Abrir:</strong> Carrega um arquivo de cardápio (<code class="bg-gray-200 dark:bg-slate-700 p-1 rounded-md text-sm">.json</code>) que você salvou anteriormente.</li>
+                            <li><strong>Salvar:</strong> Salva as alterações no arquivo que já está aberto.</li>
+                            <li><strong>Salvar Como:</strong> Permite salvar o cardápio atual em um novo arquivo ou pela primeira vez.</li>
+                            <li><strong>Fechar Cardápio:</strong> Fecha o cardápio atual, limpando a tela.</li>
+                        </ul>
+                        <h3 class="text-xl font-semibold mt-6 mb-2">Ferramentas de Visualização (Direita / Menu ⋮)</h3>
+                        <ul class="list-disc list-inside space-y-2 mt-4">
+                            <li><strong>Sincronizar Preview:</strong> Atualiza manualmente a pré-visualização (geralmente não é necessário).</li>
+                            <li><strong>Inverter Painéis:</strong> No computador, troca o editor e a pré-visualização de lado.</li>
+                            <li><strong>Foco no Editor/Preview:</strong> Oculta o outro painel para dar mais espaço.</li>
+                            <li><strong>Ajuda:</strong> Abre este manual de instruções.</li>
+                            <li><strong>Alternar Modo Escuro:</strong> Muda o tema da interface entre claro e escuro.</li>
+                        </ul>
+                    </section>
+                    
+                    <section id="cap4">
+                        <h2 class="text-3xl font-bold mb-4">4. Gerenciando Seus Arquivos de Cardápio</h2>
+                        <p>Entender como os arquivos são gerenciados é a chave para não perder seu trabalho.</p>
+                        <ul class="list-disc list-inside space-y-2 mt-4">
+                            <li><strong>Criando e Salvando pela Primeira Vez:</strong> Após clicar em "Criar Novo" e editar seu cardápio, use o botão <strong>"Salvar Como..."</strong>. Uma janela do seu sistema operacional irá aparecer para você escolher o nome e a pasta onde o arquivo <code class="bg-gray-200 dark:bg-slate-700 p-1 rounded-md text-sm">.json</code> será salvo.</li>
+                            <li><strong>Abrindo um Cardápio Existente:</strong> Use o botão <strong>"Abrir"</strong> e localize o arquivo <code class="bg-gray-200 dark:bg-slate-700 p-1 rounded-md text-sm">.json</code> no seu computador ou celular. O programa carregará todas as informações.</li>
+                            <li><strong>Salvando Alterações:</strong> Depois que um arquivo já foi aberto ou salvo, basta usar o botão <strong>"Salvar"</strong> para atualizar rapidamente as suas modificações. O nome do arquivo atual é exibido no canto superior esquerdo, com um asterisco (<code class="bg-gray-200 dark:bg-slate-700 p-1 rounded-md text-sm">*</code>) se houver alterações não salvas.</li>
+                        </ul>
+                        <p class="mt-4 bg-yellow-100 dark:bg-yellow-900 border-l-4 border-yellow-500 p-4 rounded-md text-yellow-800 dark:text-yellow-200"><strong>Importante:</strong> Lembre-se sempre onde você salvou seu arquivo! O programa não gerencia uma lista de arquivos recentes. A responsabilidade de organizar os arquivos <code class="bg-gray-200 dark:bg-slate-700 p-1 rounded-md text-sm">.json</code> é sua.</p>
+                    </section>
+
+                    <section id="cap5">
+                        <h2 class="text-3xl font-bold mb-4">5. Acordeon: Dados do Estabelecimento</h2>
+                        <p>Este é o primeiro ACORDEON no painel do Editor. Ele serve para você cadastrar todas as informações sobre seu negócio. Preencha os campos que desejar.</p>
+                        <p class="mt-2">O mais interessante é que, após preencher, você não precisa necessariamente exibir todas essas informações no cardápio. O controle de exibição é feito no próximo ACORDEON.</p>
+                        <h3 class="text-xl font-semibold mt-6 mb-2">Campos Disponíveis</h3>
+                        <ul class="list-disc list-inside space-y-2 mt-4">
+                            <li><strong>Informações Básicas:</strong> Razão Social, Nome Fantasia, Slogans, Endereço, CNPJ, etc.</li>
+                            <li><strong>Contatos:</strong> Telefone, WhatsApp, E-mail, Website e redes sociais (Facebook, Instagram).</li>
+                            <li><strong>Logo da Empresa:</strong> Você pode carregar um arquivo de imagem (JPG, PNG, SVG) para ser sua logomarca.</li>
+                        </ul>
+                    </section>
+
+                    <section id="cap6">
+                        <h2 class="text-3xl font-bold mb-4">6. Acordeon: Configurações de Exibição</h2>
+                        <p>Este ACORDEON é o painel de controle do seu layout. Para cada informação que você preencheu no ACORDEON anterior, aqui você decide:</p>
+                        <ul class="list-disc list-inside space-y-2 mt-4">
+                            <li><strong>Exibir:</strong> Marque a caixa de seleção para que a informação apareça no cardápio.</li>
+                            <li><strong>Formatação:</strong> Clique nos botões <strong>B</strong> (negrito), <i>I</i> (itálico) e <u>U</u> (sublinhado) para aplicar estilo ao texto.</li>
+                            <li><strong>Localização (se aplicável):</strong> Alguns itens, como telefone e redes sociais, podem ser exibidos no "Cabeçalho" ou no "Rodapé" do cardápio.</li>
+                            <li><strong>Alinhamento:</strong> Escolha entre Esquerda, Centro ou Direita.</li>
+                        </ul>
+                        <h3 class="text-xl font-semibold mt-6 mb-2">Outras Opções de Layout</h3>
+                        <p>Nesta seção você também encontra controles para a <strong>Logo</strong> (tamanho e alinhamento), <strong>Telefone em destaque</strong> (para exibi-lo no topo da página) e <strong>Paginação</strong> (para numerar as páginas de cardápios longos).</p>
+                    </section>
+                    
+                    <section id="cap7">
+                        <h2 class="text-3xl font-bold mb-4">7. Acordeon: Configurações de Estilo</h2>
+                        <p>Aqui você personaliza a aparência visual do seu cardápio, deixando-o com a identidade da sua marca.</p>
+                        <h3 class="text-xl font-semibold mt-6 mb-2">Cores do Cardápio</h3>
+                        <p>Você pode clicar em cada caixa de cor para abrir um seletor e escolher a cor exata para cada elemento:</p>
+                        <ul class="list-disc list-inside space-y-2 mt-4">
+                            <li><strong>Fundo:</strong> A cor de fundo do papel. Você também pode marcar "Fundo Transparente" se quiser usar o cardápio como uma imagem sobreposta a outro design.</li>
+                            <li><strong>Nome:</strong> Cor do nome fantasia (título principal).</li>
+                            <li><strong>Dados:</strong> Cor dos textos do cabeçalho e rodapé.</li>
+                            <li><strong>Linhas, Categorias, Itens, Variações e Preços:</strong> Cores específicas para cada parte do corpo do cardápio.</li>
+                        </ul>
+                        <h3 class="text-xl font-semibold mt-6 mb-2">Fontes e Estilos do Corpo</h3>
+                        <ul class="list-disc list-inside space-y-2 mt-4">
+                            <li><strong>Fonte Títulos e Fonte Corpo:</strong> Escolha entre uma seleção de fontes profissionais para os títulos (nomes de categorias) e para o texto geral (descrições e itens).</li>
+                            <li><strong>Tamanho e Posição das Fotos:</strong> Defina se as imagens dos produtos serão Pequenas, Médias ou Grandes, e se aparecerão à Direita ou à Esquerda do texto.</li>
+                            <li><strong>Estilo das Linhas:</strong> As linhas que separam as categorias podem ser Sólidas, Tracejadas ou Pontilhadas.</li>
+                        </ul>
+                    </section>
+
+                    <section id="cap8">
+                        <h2 class="text-3xl font-bold mb-4">8. A Estrutura do Cardápio</h2>
+                        <p>O último ACORDEON, "Composição do Cardápio", é onde você constrói o menu em si. A estrutura é hierárquica e muito flexível:</p>
+                        <div class="mt-4 p-4 border rounded-lg" style="border-color: var(--border-color);">
+                            <strong style="color: var(--text-headings);">Categoria</strong> (Ex: "Bebidas", "Pizzas")
+                            <div class="ml-6 mt-2 p-2 border-l-2" style="border-color: var(--border-color);">
+                                <strong style="color: var(--text-headings);">Item</strong> (Ex: "Coca-Cola", "Pizza Calabresa")
+                                <div class="ml-6 mt-2 p-2 border-l-2" style="border-color: var(--border-color);">
+                                    <strong style="color: var(--text-headings);">Variação</strong> (Ex: "Lata 350ml", "Pizza Média")
+                                </div>
+                            </div>
+                        </div>
+                        <ul class="list-disc list-inside space-y-2 mt-4">
+                            <li>Uma <strong>Categoria</strong> agrupa vários itens relacionados.</li>
+                            <li>Um <strong>Item</strong> é o produto em si, com seu nome principal e descrição.</li>
+                            <li>Uma <strong>Variação</strong> é uma opção dentro de um item, cada uma com seu próprio nome e preço. Todo item precisa ter pelo menos uma variação.</li>
+                        </ul>
+                        <p class="mt-4">Exemplo: Na categoria "Pizzas", o item "Calabresa" pode ter as variações "Pequena (R$ 30,00)", "Média (R$ 40,00)" e "Grande (R$ 50,00)".</p>
+                    </section>
+
+                    <section id="cap9">
+                        <h2 class="text-3xl font-bold mb-4">9. Manipulando Categorias</h2>
+                        <p>As categorias são os blocos principais do seu cardápio. Você pode gerenciá-las de várias formas:</p>
+                        <ul class="list-disc list-inside space-y-2 mt-4">
+                            <li><strong>Adicionar:</strong> Use o botão "+ Adicionar Categoria" no final da seção.</li>
+                            <li><strong>Renomear:</strong> Simplesmente clique no campo de nome da categoria e digite o novo nome.</li>
+                            <li><strong>Reordenar:</strong> Clique e segure no título da categoria (a barra colorida) e arraste-a para cima ou para baixo para mudar sua posição.</li>
+                            <li><strong>Duplicar:</strong> Clique no botão de duplicar (ícone de dois quadrados) para criar uma cópia exata da categoria e todos os seus itens.</li>
+                            <li><strong>Remover:</strong> Clique no ícone de lixeira para apagar a categoria e todo o seu conteúdo (uma confirmação será pedida).</li>
+                            <li><strong>Formatar Título:</strong> Use os botões <strong>B</strong>, <i>I</i>, <u>U</u> no cabeçalho da categoria para estilizar seu título.</li>
+                            <li><strong>Iniciar em Nova Página:</strong> Marque esta opção se você quiser que esta categoria sempre comece no topo de uma nova folha na impressão do PDF.</li>
+                        </ul>
+                    </section>
+                    
+                    <section id="cap10">
+                        <h2 class="text-3xl font-bold mb-4">10. Manipulando Itens</h2>
+                        <p>Dentro de cada categoria, você adiciona e gerencia os itens.</p>
+                        <ul class="list-disc list-inside space-y-2 mt-4">
+                            <li><strong>Adicionar:</strong> Clique no botão "+ Adicionar Item" dentro da categoria desejada.</li>
+                            <li><strong>Editar Nome e Descrição:</strong> Clique nos respectivos campos para digitar. A descrição também pode ser formatada com <strong>B</strong>, <i>I</i> e <u>U</u>.</li>
+                            <li><strong>Reordenar:</strong> Assim como as categorias, clique e segure no título do item e arraste-o para cima ou para baixo dentro da mesma categoria.</li>
+                            <li><strong>Duplicar e Remover:</strong> Use os botões de ícone no cabeçalho do item.</li>
+                            <li><strong>Carregar Imagens:</strong> Cada item tem espaço para até 3 fotos. Clique em "Foto 1", "Foto 2" ou "Foto 3" para carregar uma imagem do seu dispositivo. Para remover, clique no pequeno "X" vermelho que aparece ao lado.</li>
+                        </ul>
+                    </section>
+
+                    <section id="cap11">
+                        <h2 class="text-3xl font-bold mb-4">11. Manipulando Variações</h2>
+                        <p>As variações são as sub-opções de um item, geralmente usadas para diferentes tamanhos ou tipos com preços distintos.</p>
+                        <ul class="list-disc list-inside space-y-2 mt-4">
+                            <li><strong>Adicionar:</strong> Dentro de um item, clique em "+ Variação".</li>
+                            <li><strong>Editar Nome e Preço:</strong> Preencha os campos. Se uma variação não tiver preço, deixe o campo em branco. Tanto o nome quanto o preço podem ser formatados individualmente com <strong>B</strong>, <i>I</i> e <u>U</u>.</li>
+                            <li><strong>Duplicar e Remover:</strong> Use os pequenos botões de ícone à direita de cada linha de variação.</li>
+                        </ul>
+                        <p class="mt-4 bg-blue-100 dark:bg-blue-900 border-l-4 border-blue-500 p-4 rounded-md text-blue-800 dark:text-blue-200"><strong>Dica:</strong> Se um item tem um preço único, crie apenas uma variação e deixe o campo "Nome da Variação" em branco, preenchendo apenas o preço. O sistema irá exibir o preço alinhado ao nome do item principal.</p>
+                    </section>
+
+                    <section id="cap12">
+                        <h2 class="text-3xl font-bold mb-4">12. Exportando e Imprimindo seu Cardápio</h2>
+                        <p>Quando seu cardápio estiver pronto, o passo final é exportá-lo.</p>
+                        <ol class="list-decimal list-inside space-y-2 mt-4">
+                            <li>Clique no botão <strong>"Exportar Cardápio"</strong> no topo do painel de Pré-visualização.</li>
+                            <li>Uma nova janela (popup) se abrirá, mostrando o seu cardápio exatamente como ele será impresso, já dividido em páginas A4.</li>
+                            <li>Revise as páginas. Se tudo estiver correto, clique no botão de <strong>impressora</strong> no topo desta janela.</li>
+                            <li>A caixa de diálogo de impressão do seu navegador será aberta. No campo "Destino", escolha a opção <strong>"Salvar como PDF"</strong>.</li>
+                            <li>Clique em "Salvar" e escolha onde o seu arquivo PDF final será guardado.</li>
+                        </ol>
+                        <p class="mt-4"><strong>No celular:</strong> O processo é o mesmo, mas a opção de "Salvar como PDF" pode estar dentro de um menu de "Compartilhar" ou "Mais Opções" na janela de impressão do seu sistema.</p>
+                    </section>
+
+                    <section id="cap13">
+                        <h2 class="text-3xl font-bold mb-4">13. Dicas e Truques</h2>
+                        <ul class="list-disc list-inside space-y-2 mt-4">
+                            <li><strong>Reaproveite seu trabalho:</strong> Use o botão "Duplicar" para categorias e itens que são muito parecidos. É mais rápido duplicar e editar do que criar do zero.</li>
+                            <li><strong>Arraste e Solte:</strong> Lembre-se que você pode reordenar tanto as categorias quanto os itens dentro de uma categoria apenas arrastando-os.</li>
+                            <li><strong>Formatação na Descrição:</strong> Quer destacar um ingrediente na descrição? Use os atalhos: envolva o texto com <code class="bg-gray-200 dark:bg-slate-700 p-1 rounded-md text-sm">*asteriscos*</code> para <strong>negrito</strong>, <code class="bg-gray-200 dark:bg-slate-700 p-1 rounded-md text-sm">_underline_</code> para <u>sublinhado</u> e <code class="bg-gray-200 dark:bg-slate-700 p-1 rounded-md text-sm">/barras/</code> para <i>itálico</i>.</li>
+                            <li><strong>Backup é seu amigo:</strong> Como os arquivos são salvos no seu dispositivo, crie cópias de segurança dos seus arquivos <code class="bg-gray-200 dark:bg-slate-700 p-1 rounded-md text-sm">.json</code> importantes.</li>
+                        </ul>
+                    </section>
+
+                    <footer class="mt-12 text-center text-sm">
+                        <p>Este manual procurou ser suficientemente abrangente para auxiliar na criação de cardápios de maneira dinâmica. Havendo dúvidas ou sugestões, envie uma mensagem para <a href="mailto:quickmenupro@whizzytools.com">quickmenupro@whizzytools.com</a>.</p>
+                    </footer>
+                </article>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const themeToggleBtn = document.getElementById('theme-toggle-btn');
+            const moonIcon = document.getElementById('theme-moon');
+            const sunIcon = document.getElementById('theme-sun');
+
+            const applyTheme = (theme) => {
+                if (theme === 'dark') {
+                    document.documentElement.classList.add('dark');
+                    moonIcon.classList.add('hidden');
+                    sunIcon.classList.remove('hidden');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                    moonIcon.classList.remove('hidden');
+                    sunIcon.classList.add('hidden');
+                }
+            };
+            
+            // Prefer theme from parent if in iframe, else from local storage
+            let savedTheme = 'light';
+            try {
+                savedTheme = window.parent.document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+            } catch (e) {
+                savedTheme = localStorage.getItem('theme') || 'light';
+            }
+            applyTheme(savedTheme);
+
+            themeToggleBtn.addEventListener('click', () => {
+                const isDark = document.documentElement.classList.toggle('dark');
+                const newTheme = isDark ? 'dark' : 'light';
+                localStorage.setItem('theme', newTheme);
+                applyTheme(newTheme);
+            });
+
+            const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+            const sidebar = document.getElementById('sidebar');
+            mobileMenuBtn.addEventListener('click', () => sidebar.classList.toggle('-translate-x-full'));
+            
+            const tocLinks = document.querySelectorAll('#table-of-contents a');
+            tocLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const targetId = link.getAttribute('href');
+                    document.querySelector(targetId).scrollIntoView({ behavior: 'smooth' });
+                    if (window.innerWidth < 768) {
+                        sidebar.classList.add('-translate-x-full');
+                    }
+                });
+            });
+
+            const sections = document.querySelectorAll('#tutorial-content section');
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const id = entry.target.getAttribute('id');
+                        tocLinks.forEach(link => {
+                            link.classList.toggle('active', link.getAttribute('href') === `#${id}`);
+                        });
+                    }
+                });
+            }, { rootMargin: '-40% 0px -60% 0px' });
+
+            sections.forEach(section => observer.observe(section));
+
+            document.getElementById('print-btn').addEventListener('click', () => window.print());
+
+            const searchInput = document.getElementById('search-input');
+            const content = document.getElementById('tutorial-content');
+            const resultsNav = document.getElementById('search-results-nav');
+            const counterSpan = document.getElementById('search-counter');
+            const prevBtn = document.getElementById('prev-result');
+            const nextBtn = document.getElementById('next-result');
+            
+            let currentResultIndex = 0;
+            let results = [];
+            let originalContent = content.innerHTML;
+
+            const performSearch = () => {
+                content.innerHTML = originalContent;
+                const searchTerm = searchInput.value.trim();
+                
+                if (searchTerm.length < 2) {
+                    resultsNav.classList.add('hidden');
+                    return;
+                }
+
+                const regex = new RegExp(searchTerm, 'gi');
+                const newHTML = originalContent.replace(regex, match => `<mark>${match}</mark>`);
+                content.innerHTML = newHTML;
+
+                results = content.querySelectorAll('mark');
+                currentResultIndex = 0;
+                updateSearchUI();
+            };
+
+            const updateSearchUI = () => {
+                if (results.length > 0) {
+                    resultsNav.classList.remove('hidden');
+                    counterSpan.textContent = `${currentResultIndex + 1} de ${results.length}`;
+                    results.forEach((res, index) => {
+                        res.style.border = index === currentResultIndex ? '2px solid var(--text-link)' : 'none';
+                    });
+                    results[currentResultIndex].scrollIntoView({ behavior: 'smooth', block: 'center' });
+                } else {
+                    resultsNav.classList.add('hidden');
+                    counterSpan.textContent = '0 de 0';
+                }
+            };
+
+            searchInput.addEventListener('input', performSearch);
+            
+            nextBtn.addEventListener('click', () => {
+                if (results.length > 0) {
+                    currentResultIndex = (currentResultIndex + 1) % results.length;
+                    updateSearchUI();
+                }
+            });
+
+            prevBtn.addEventListener('click', () => {
+                if (results.length > 0) {
+                    currentResultIndex = (currentResultIndex - 1 + results.length) % results.length;
+                    updateSearchUI();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
